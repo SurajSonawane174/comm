@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AETHER // MONOLITH</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@700&family=Outfit:wght@100;300;600&family=Space+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --surface: #0e0e0e;
+            --accent: #ffffff;
+            --dim: #444;
+            --gold: #c5a059;
+            --border: rgba(255, 255, 255, 0.05);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; cursor: none; }
+        body { background: var(--bg); color: var(--accent); font-family: 'Outfit', sans-serif; height: 100vh; overflow: hidden; }
+
+        /* --- THE MASTER NAVIGATION --- */
+        nav {
+            position: fixed; left: 0; top: 0; bottom: 0; width: 100px;
+            border-right: 1px solid var(--border); display: flex; flex-direction: column;
+            justify-content: space-between; align-items: center; padding: 40px 0; z-index: 1000;
+            background: var(--bg);
+        }
+        .logo-vert { font-family: 'Syncopate'; writing-mode: vertical-rl; transform: rotate(180deg); letter-spacing: 10px; font-size: 0.8rem; }
+        .nav-items { display: flex; flex-direction: column; gap: 30px; }
+        .nav-link { 
+            font-family: 'Space Mono'; font-size: 0.7rem; color: var(--dim); 
+            text-decoration: none; transition: 0.3s; transform: rotate(-90deg); width: 20px;
+        }
+        .nav-link:hover, .nav-link.active { color: var(--accent); }
+
+        /* --- LAYOUT ENGINE --- */
+        #viewport { margin-left: 100px; height: 100vh; position: relative; overflow-y: auto; scrollbar-width: none; }
+        .page { display: none; padding: 80px; min-height: 100vh; }
+        .page.active { display: block; animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- PAGE: INDEX (CINEMATIC) --- */
+        .hero { height: 80vh; display: flex; flex-direction: column; justify-content: center; }
+        .hero h1 { font-family: 'Syncopate'; font-size: 10vw; line-height: 0.9; letter-spacing: -5px; }
+        .hero h1 span { color: var(--dim); -webkit-text-stroke: 1px var(--dim); color: transparent; }
+        
+        /* --- PAGE: ARCHIVE (BRUTALIST GRID) --- */
+        .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px; }
+        .grid-item { position: relative; border: 1px solid var(--border); overflow: hidden; background: #000; }
+        .grid-item img { width: 100%; height: 100%; object-fit: cover; opacity: 0.5; transition: 0.8s; filter: saturate(0); }
+        .grid-item:hover img { opacity: 1; filter: saturate(1); transform: scale(1.05); }
+
+        /* --- PAGE: CLIENT HUB (OS) --- */
+        .os-header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 1px solid var(--border); padding-bottom: 30px; margin-bottom: 50px; }
+        .client-grid { display: grid; grid-template-columns: 1fr 400px; gap: 60px; }
+        
+        .roadmap { margin-bottom: 60px; }
+        .roadmap-header { font-family: 'Space Mono'; font-size: 0.6rem; color: var(--gold); margin-bottom: 20px; }
+        .steps { display: flex; justify-content: space-between; position: relative; }
+        .steps::after { content: ''; position: absolute; top: 10px; left: 0; width: 100%; height: 1px; background: var(--border); z-index: -1; }
+        .step { background: var(--bg); padding: 5px 15px; font-size: 0.6rem; border: 1px solid var(--border); color: var(--dim); }
+        .step.active { border-color: var(--gold); color: var(--gold); }
+
+        .financials { background: var(--surface); padding: 40px; border: 1px solid var(--border); }
+        .ledger-row { display: flex; justify-content: space-between; border-bottom: 1px solid var(--border); padding: 15px 0; font-size: 0.8rem; }
+        
+        /* --- CURSOR --- */
+        #cursor { width: 10px; height: 10px; background: #fff; position: fixed; border-radius: 50%; pointer-events: none; z-index: 10000; mix-blend-mode: difference; }
+        #cursor-aura { width: 60px; height: 60px; border: 1px solid rgba(255,255,255,0.1); position: fixed; border-radius: 50%; pointer-events: none; z-index: 9999; transition: 0.15s; }
+
+        /* --- BUTTONS --- */
+        .btn { 
+            padding: 15px 40px; background: none; border: 1px solid #fff; color: #fff; 
+            font-family: 'Syncopate'; font-size: 0.6rem; letter-spacing: 3px; transition: 0.3s;
+        }
+        .btn:hover { background: #fff; color: #000; }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <div id="cursor"></div>
+    <div id="cursor-aura"></div>
+
+    <nav>
+        <div class="logo-vert">AETHER_STUDIO</div>
+        <div class="nav-items">
+            <a href="#" class="nav-link active" onclick="showPage('home')">HOME</a>
+            <a href="#" class="nav-link" onclick="showPage('archive')">WORK</a>
+            <a href="#" class="nav-link" onclick="showPage('portal')">HUB</a>
+        </div>
+        <div style="font-family: 'Space Mono'; font-size: 0.5rem; color: var(--dim);">©2026</div>
+    </nav>
+
+    <div id="viewport">
+        
+        <section id="page-home" class="page active">
+            <div class="hero">
+                <p style="font-family: 'Space Mono'; font-size: 0.7rem; letter-spacing: 5px; margin-bottom: 20px;">// VISUAL ARCHITECTS</p>
+                <h1>PURE<br><span>LEGACY</span></h1>
+                <div style="margin-top: 60px; display: flex; gap: 40px;">
+                    <button class="btn" onclick="showPage('archive')">VIEW ARCHIVES</button>
+                    <button class="btn" style="border-color: var(--dim);" onclick="showPage('portal')">CLIENT LOGIN</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="page-archive" class="page">
+            <div class="os-header">
+                <h2 style="font-family: 'Syncopate'; font-size: 2rem;">SELECTED_WORKS</h2>
+                <p style="font-family: 'Space Mono'; font-size: 0.6rem; color: var(--dim);">SORT: CHRONOLOGICAL</p>
+            </div>
+            <div class="grid">
+                <div class="grid-item" style="grid-column: span 8; height: 600px;"><img src="https://images.unsplash.com/photo-1519741497674-611481863552?w=1200"></div>
+                <div class="grid-item" style="grid-column: span 4; height: 600px;"><img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=800"></div>
+                <div class="grid-item" style="grid-column: span 4; height: 400px;"><img src="https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=800"></div>
+                <div class="grid-item" style="grid-column: span 8; height: 400px;"><img src="https://images.unsplash.com/photo-1520854221256-17451cc331bf?w=1200"></div>
+            </div>
+        </section>
+
+        <section id="page-portal" class="page">
+            <div style="height: 70vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;">
+                <p style="font-family: 'Space Mono'; font-size: 0.6rem; color: var(--gold); margin-bottom: 20px;">SECURE ACCESS REQUIRED</p>
+                <h2 style="font-family: 'Syncopate'; font-size: 3rem; margin-bottom: 40px;">IDENTIFY</h2>
+                <input type="password" id="pin" placeholder="ENTER 4-DIGIT PIN" style="background: none; border: none; border-bottom: 2px solid var(--dim); color: #fff; font-family: 'Syncopate'; font-size: 1.5rem; text-align: center; width: 400px; outline: none; margin-bottom: 40px;">
+                <button class="btn" onclick="checkPin()">INITIALIZE HUB</button>
+                <p style="margin-top: 20px; font-family: 'Space Mono'; font-size: 0.6rem; color: #222;">PIN: 1234</p>
+            </div>
+        </section>
+
+        <section id="page-hub" class="page">
+            <div class="os-header">
+                <div>
+                    <h2 style="font-family: 'Syncopate';">PROJECT_992 // RAJ & SIMRAN</h2>
+                    <p style="font-family: 'Space Mono'; font-size: 0.6rem; color: var(--dim); margin-top: 5px;">LOCATION: LAKE COMO, ITALY</p>
+                </div>
+                <div style="text-align: right;">
+                    <p style="font-family: 'Space Mono'; font-size: 0.6rem;">SESSION: ACTIVE</p>
+                    <p style="font-family: 'Space Mono'; font-size: 0.6rem; color: var(--gold);">DAYS TO DELIVERY: 14</p>
+                </div>
+            </div>
+
+            <div class="client-grid">
+                <div class="gallery-main">
+                    <div class="roadmap">
+                        <div class="roadmap-header">PRODUCTION_TIMELINE</div>
+                        <div class="steps">
+                            <div class="step active">01_SHOOT</div>
+                            <div class="step active">02_CULLING</div>
+                            <div class="step active">03_SELECTION</div>
+                            <div class="step">04_GRADING</div>
+                            <div class="step">05_MASTERS</div>
+                        </div>
+                    </div>
+                    
+                    <div class="grid" style="grid-template-columns: repeat(3, 1fr);">
+                        <div class="grid-item" style="height: 300px;"><img src="https://picsum.photos/seed/1/600/600"></div>
+                        <div class="grid-item" style="height: 300px;"><img src="https://picsum.photos/seed/2/600/600"></div>
+                        <div class="grid-item" style="height: 300px;"><img src="https://picsum.photos/seed/3/600/600"></div>
+                        <div class="grid-item" style="height: 300px;"><img src="https://picsum.photos/seed/4/600/600"></div>
+                        <div class="grid-item" style="height: 300px;"><img src="https://picsum.photos/seed/5/600/600"></div>
+                        <div class="grid-item" style="height: 300px;"><img src="https://picsum.photos/seed/6/600/600"></div>
+                    </div>
+                </div>
+
+                <div class="inspector">
+                    <div class="financials">
+                        <p style="font-family: 'Space Mono'; font-size: 0.6rem; color: var(--gold); margin-bottom: 20px;">FINANCIAL_LEDGER</p>
+                        <div class="ledger-row"><span>Base Coverage</span><span>$5,000</span></div>
+                        <div class="ledger-row"><span>Cinematography Upgrade</span><span>$2,500</span></div>
+                        <div class="ledger-row"><span>Travel / Logistics</span><span>$1,200</span></div>
+                        <div class="ledger-row" style="border: none; color: var(--gold); font-weight: bold; font-size: 1rem; margin-top: 10px;">
+                            <span>TOTAL PAID</span><span>$8,700</span>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 40px; padding: 30px; border: 1px solid var(--border);">
+                        <p style="font-family: 'Space Mono'; font-size: 0.6rem; margin-bottom: 20px;">PRODUCTION_NOTES</p>
+                        <p style="font-size: 0.8rem; color: var(--dim); line-height: 1.6;">"The selection phase is currently 80% complete. Please finalize your picks for the coffee table book by Friday."</p>
+                        <button class="btn" style="width: 100%; margin-top: 30px; font-size: 0.5rem;">MESSAGE STUDIO</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // CURSOR ENGINE
+        const c = document.getElementById('cursor');
+        const ca = document.getElementById('cursor-aura');
+        document.addEventListener('mousemove', (e) => {
+            c.style.left = e.clientX + 'px';
+            c.style.top = e.clientY + 'px';
+            ca.style.left = (e.clientX - 30) + 'px';
+            ca.style.top = (e.clientY - 30) + 'px';
+        });
+
+        // SPA ROUTING ENGINE
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            
+            document.getElementById('page-' + pageId).classList.add('active');
+            // Update nav state
+            const activeLink = Array.from(document.querySelectorAll('.nav-link')).find(l => l.innerText.toLowerCase() === pageId.replace('home', 'home').replace('hub', 'hub'));
+            if(activeLink) activeLink.classList.add('active');
+            
+            window.scrollTo(0,0);
+        }
+
+        // AUTH ENGINE
+        function checkPin() {
+            const val = document.getElementById('pin').value;
+            if(val === '1234') {
+                showPage('hub');
+            } else {
+                alert("ACCESS_DENIED");
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Chain Rule Slide</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background: #0f172a;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .slide {
+      width: 1200px;
+      height: 675px; /* Standard 16:9 */
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 40px 60px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+    }
+    .tag {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: #ea580c;
+      text-transform: uppercase;
+    }
+    h1 {
+      font-size: 34px;
+      color: #1e293b;
+      margin-top: 4px;
+    }
+    .subtitle {
+      font-size: 15px;
+      color: #64748b;
+      margin-top: 6px;
+    }
+    .flow-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+      margin: 20px 0;
+    }
+    .card {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      width: 220px;
+      padding: 16px 12px;
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+    .card.loss {
+      background: #fff7ed;
+      border-color: #f97316;
+    }
+    .emoji {
+      font-size: 54px;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+    .symbol {
+      font-size: 22px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .role {
+      font-size: 13px;
+      font-weight: 600;
+      color: #64748b;
+      margin-bottom: 8px;
+    }
+    .quote {
+      font-size: 12px;
+      font-style: italic;
+      color: #475569;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 6px;
+    }
+    .arrow-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: 70px;
+      z-index: 1;
+    }
+    .fwd-arrow {
+      font-size: 18px;
+      color: #94a3b8;
+    }
+    .back-deriv {
+      font-size: 13px;
+      font-weight: 700;
+      color: #ea580c;
+      background: #ffedd5;
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-align: center;
+    }
+    .formula-bar {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+    }
+    .formula-text {
+      font-size: 20px;
+      font-weight: 700;
+      color: #0f172a;
+      font-family: 'Courier New', monospace;
+    }
+    .formula-sub {
+      font-size: 13px;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="slide">
+    <!-- Header -->
+    <div>
+      <div class="tag">The Key Tool</div>
+      <h1>The Chain Rule: Passing Blame Backward</h1>
+      <p class="subtitle">A weight never touches loss directly—it influences intermediate layers. We multiply local derivatives backward to get total influence.</p>
+    </div>
+
+    <!-- Flow Diagram -->
+    <div class="flow-container">
+      <!-- Node 1: Weight -->
+      <div class="card">
+        <div class="emoji">👶</div>
+        <div class="symbol">w₅</div>
+        <div class="role">The Intern (Weight)</div>
+        <div class="quote">"I only set the dial to 0.4!"</div>
+      </div>
+
+      <!-- Arrow 1 -->
+      <div class="arrow-container">
+        <span class="fwd-arrow">➔</span>
+        <span class="back-deriv">∂z_o/∂w₅</span>
+        <span class="fwd-arrow">⬅</span>
+      </div>
+
+      <!-- Node 2: Raw Sum -->
+      <div class="card">
+        <div class="emoji">🤖</div>
+        <div class="symbol">z_o</div>
+        <div class="role">Manager (Weighted Sum)</div>
+        <div class="quote">"I just summed up his inputs!"</div>
+      </div>
+
+      <!-- Arrow 2 -->
+      <div class="arrow-container">
+        <span class="fwd-arrow">➔</span>
+        <span class="back-deriv">∂ŷ/∂z_o</span>
+        <span class="fwd-arrow">⬅</span>
+      </div>
+
+      <!-- Node 3: Prediction -->
+      <div class="card">
+        <div class="emoji">🤡</div>
+        <div class="symbol">ŷ</div>
+        <div class="role">Presenter (Prediction)</div>
+        <div class="quote">"I said the cat was an airplane!"</div>
+      </div>
+
+      <!-- Arrow 3 -->
+      <div class="arrow-container">
+        <span class="fwd-arrow">➔</span>
+        <span class="back-deriv">∂L/∂ŷ</span>
+        <span class="fwd-arrow">⬅</span>
+      </div>
+
+      <!-- Node 4: Loss -->
+      <div class="card loss">
+        <div class="emoji">🤬</div>
+        <div class="symbol">L</div>
+        <div class="role">The Boss (Total Loss)</div>
+        <div class="quote">"WE LOST A BILLION DOLLARS!"</div>
+      </div>
+    </div>
+
+    <!-- Formula Box -->
+    <div class="formula-bar">
+      <div>
+        <span class="formula-text">∂L / ∂w₅ = (∂L / ∂ŷ) × (∂ŷ / ∂z_o) × (∂z_o / ∂w₅)</span>
+      </div>
+      <div class="formula-sub">
+        Total Blame = (Boss Screams) × (Presenter Blames) × (Manager Fires)
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

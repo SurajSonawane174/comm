@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ETHEREAL | Premium Photography & Client Suite</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@200;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================
+           CSS - CORE STYLES
+           ========================================= */
+        :root {
+            --bg: #050505;
+            --surface: #0f0f0f;
+            --accent: #d4af37;
+            --accent-glow: rgba(212, 175, 55, 0.3);
+            --text: #ffffff;
+            --text-dim: #888;
+            --transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { 
+            background: var(--bg); 
+            color: var(--text); 
+            font-family: 'Inter', sans-serif; 
+            overflow-x: hidden; 
+            line-height: 1.6;
+        }
+
+        h1, h2, h3, .logo { font-family: 'Playfair Display', serif; font-weight: 400; }
+        
+        .hidden { display: none !important; }
+
+        /* --- BUTTONS --- */
+        .btn { 
+            padding: 15px 35px; 
+            cursor: pointer; 
+            border: none; 
+            font-size: 0.7rem; 
+            letter-spacing: 2px; 
+            text-transform: uppercase; 
+            transition: var(--transition); 
+            display: inline-block;
+            text-decoration: none;
+        }
+        .btn-accent { background: var(--accent); color: black; font-weight: 700; }
+        .btn-outline { background: transparent; border: 1px solid rgba(255,255,255,0.2); color: white; }
+        .btn:hover { transform: translateY(-3px); box-shadow: 0 10px 20px var(--accent-glow); }
+
+        /* --- NAVIGATION --- */
+        nav { 
+            position: fixed; 
+            top: 0; width: 100%; 
+            padding: 30px 5%; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            z-index: 1000; 
+            transition: var(--transition);
+            background: linear-gradient(to bottom, rgba(0,0,0,0.7), transparent);
+        }
+        nav.scrolled { 
+            background: var(--bg); 
+            padding: 15px 5%; 
+            border-bottom: 1px solid #222; 
+        }
+        .logo { font-size: 1.8rem; letter-spacing: 5px; color: var(--accent); cursor: pointer; }
+        .nav-links { display: flex; gap: 30px; }
+        .nav-links a { 
+            text-decoration: none; 
+            color: white; 
+            font-size: 0.7rem; 
+            text-transform: uppercase; 
+            letter-spacing: 2px; 
+            opacity: 0.6; 
+            transition: 0.3s;
+        }
+        .nav-links a:hover { opacity: 1; color: var(--accent); }
+
+        /* --- HERO SECTION --- */
+        .hero { 
+            height: 100vh; 
+            position: relative; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            text-align: center; 
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), 
+                        url('https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1920&q=80') center/cover;
+        }
+        .hero-content h1 { font-size: clamp(3rem, 10vw, 7rem); font-style: italic; line-height: 1.1; margin-bottom: 20px; }
+        .hero-content p { letter-spacing: 8px; font-size: 0.8rem; color: var(--accent); margin-bottom: 30px; }
+
+        /* --- WORKS / PORTFOLIO GRID --- */
+        .section-header { text-align: center; padding: 100px 5% 40px; }
+        .section-header span { color: var(--accent); letter-spacing: 5px; font-size: 0.7rem; text-transform: uppercase; }
+        .section-header h2 { font-size: 3.5rem; margin-top: 10px; }
+
+        .works-grid { 
+            display: grid; 
+            grid-template-columns: repeat(12, 1fr); 
+            gap: 20px; 
+            padding: 0 20px 100px; 
+        }
+        .work-item { 
+            position: relative; 
+            overflow: hidden; 
+            background: #111; 
+            grid-column: span 4; 
+            height: 500px; 
+        }
+        .work-item.tall { grid-row: span 2; height: 1020px; }
+        .work-item.wide { grid-column: span 8; }
+        
+        .work-item img { 
+            width: 100%; 
+            height: 100%; 
+            object-fit: cover; 
+            transition: var(--transition); 
+            opacity: 0.7; 
+        }
+        .work-item:hover img { transform: scale(1.05); opacity: 1; }
+        
+        .work-info { 
+            position: absolute; 
+            bottom: 40px; 
+            left: 40px; 
+            transition: var(--transition); 
+            transform: translateY(20px); 
+            opacity: 0; 
+        }
+        .work-item:hover .work-info { opacity: 1; transform: translateY(0); }
+
+        /* --- BEFORE/AFTER SLIDER --- */
+        .ba-container { padding: 100px 5%; background: var(--surface); text-align: center; }
+        .ba-slider { 
+            position: relative; 
+            width: 100%; 
+            max-width: 1000px; 
+            height: 600px; 
+            margin: 40px auto; 
+            overflow: hidden; 
+            border: 1px solid #333;
+        }
+        .ba-img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-size: cover; background-position: center; }
+        .ba-after { width: 50%; border-right: 2px solid var(--accent); z-index: 2; }
+        .ba-handle { 
+            position: absolute; 
+            top: 0; left: 50%; bottom: 0; 
+            width: 4px; 
+            background: var(--accent); 
+            z-index: 3; 
+            cursor: ew-resize; 
+        }
+
+        /* --- CLIENT DASHBOARD LAYOUT --- */
+        .dashboard-layout { 
+            display: grid; 
+            grid-template-columns: 320px 1fr; 
+            gap: 40px; 
+            padding: 0 5% 100px; 
+        }
+        .sidebar { 
+            background: var(--surface); 
+            padding: 30px; 
+            border: 1px solid #222; 
+            height: fit-content; 
+            position: sticky; 
+            top: 100px; 
+        }
+        .filter-group { margin-bottom: 35px; }
+        .filter-group h4 { font-size: 0.7rem; color: var(--accent); letter-spacing: 2px; margin-bottom: 15px; border-bottom: 1px solid #222; padding-bottom: 5px; }
+
+        .tab-bar { 
+            display: flex; 
+            gap: 40px; 
+            margin: 100px 5% 40px; 
+            border-bottom: 1px solid #222; 
+        }
+        .tab-btn { 
+            padding: 20px 0; 
+            cursor: pointer; 
+            opacity: 0.4; 
+            font-size: 0.8rem; 
+            letter-spacing: 2px; 
+            border-bottom: 2px solid transparent; 
+            transition: 0.3s;
+        }
+        .tab-btn.active { opacity: 1; color: var(--accent); border-color: var(--accent); }
+
+        .photo-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); 
+            gap: 15px; 
+        }
+        .photo-card { 
+            position: relative; 
+            aspect-ratio: 1; 
+            overflow: hidden; 
+            background: #111; 
+        }
+        .photo-card img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; }
+        .photo-card:hover img { transform: scale(1.1); }
+        
+        .select-mark { 
+            position: absolute; 
+            top: 15px; right: 15px; 
+            width: 35px; height: 35px; 
+            border-radius: 50%; 
+            background: rgba(0,0,0,0.7); 
+            border: 1px solid white; 
+            color: white; 
+            display: flex; align-items: center; justify-content: center; 
+            cursor: pointer; 
+            transition: 0.3s;
+        }
+        .select-mark.active { background: var(--accent); border-color: var(--accent); color: black; }
+
+        /* --- CONTACT & PRICING --- */
+        .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; padding: 0 5%; }
+        .price-card { background: var(--surface); padding: 50px; text-align: center; border: 1px solid #222; }
+        .price-card.featured { border-color: var(--accent); transform: scale(1.05); }
+
+        footer { padding: 80px 5%; background: #000; text-align: center; border-top: 1px solid #111; }
+
+        @media (max-width: 900px) {
+            .dashboard-layout { grid-template-columns: 1fr; }
+            .works-grid .work-item { grid-column: span 12 !important; height: 400px !important; }
+            .sidebar { position: static; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav id="main-nav">
+        <div class="logo" onclick="showPage('portfolio')">ETHEREAL</div>
+        <div class="nav-links">
+            <a href="#works">Works</a>
+            <a href="#ba-section">The Process</a>
+            <a href="#" onclick="showPage('portal-login')">Client Portal</a>
+        </div>
+    </nav>
+
+    <main id="page-portfolio" class="spa-page">
+        <section class="hero">
+            <div class="hero-content">
+                <p>LUXURY WEDDING PHOTOGRAPHY</p>
+                <h1>Capturing the <br><i>Unspoken.</i></h1>
+                <div style="margin-top: 40px; display: flex; gap: 20px; justify-content: center;">
+                    <button class="btn btn-accent" onclick="document.getElementById('works').scrollIntoView()">View Work</button>
+                    <button class="btn btn-outline" onclick="showPage('portal-login')">Client Login</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="works">
+            <div class="section-header">
+                <span>PORTFOLIO</span>
+                <h2>The Collections</h2>
+            </div>
+            <div class="works-grid">
+                <div class="work-item tall">
+                    <img src="https://images.unsplash.com/photo-1519741497674-611481863552?w=800">
+                    <div class="work-info"><h3>The Royal Union</h3><p>Udaipur Palace</p></div>
+                </div>
+                <div class="work-item wide">
+                    <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=1200">
+                    <div class="work-info"><h3>Editorial Love</h3><p>Milan, Italy</p></div>
+                </div>
+                <div class="work-item">
+                    <img src="https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=800">
+                    <div class="work-info"><h3>Traditions</h3><p>The Haldi Series</p></div>
+                </div>
+                <div class="work-item">
+                    <img src="https://images.unsplash.com/photo-1520854221256-17451cc331bf?w=800">
+                    <div class="work-info"><h3>Intimacy</h3><p>Parisian Nights</p></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="ba-section" class="ba-container">
+            <div class="section-header">
+                <span>THE PROCESS</span>
+                <h2>The Art of the Edit</h2>
+                <p style="color: var(--text-dim); margin-top: 15px;">Drag the slider to see how we transform raw moments into timeless art.</p>
+            </div>
+            <div class="ba-slider" id="ba-slider">
+                <div class="ba-img" style="background-image: url('https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?w=1200&sat=-100');"></div>
+                <div class="ba-img ba-after" id="ba-after" style="background-image: url('https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?w=1200');"></div>
+                <div class="ba-handle" id="ba-handle"></div>
+            </div>
+        </section>
+
+        <section id="pricing">
+            <div class="section-header">
+                <span>INVESTMENT</span>
+                <h2>Experience Packages</h2>
+            </div>
+            <div class="pricing-grid">
+                <div class="price-card">
+                    <h3>The Boutique</h3>
+                    <p style="font-size: 2rem; margin: 20px 0;">$2,500</p>
+                    <button class="btn btn-outline">Enquire</button>
+                </div>
+                <div class="price-card featured">
+                    <h3>The Signature</h3>
+                    <p style="font-size: 2rem; margin: 20px 0;">$4,800</p>
+                    <button class="btn btn-accent">Most Popular</button>
+                </div>
+                <div class="price-card">
+                    <h3>The Editorial</h3>
+                    <p style="font-size: 2rem; margin: 20px 0;">$7,000</p>
+                    <button class="btn btn-outline">Enquire</button>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <div class="logo">ETHEREAL</div>
+            <p style="margin: 20px 0; opacity: 0.5;">&copy; 2026 Ethereal Moments. All Rights Reserved.</p>
+        </footer>
+    </main>
+
+    <div id="page-portal-login" class="spa-page hidden" style="height: 100vh; display: flex; align-items: center; justify-content: center;">
+        <div style="background: var(--surface); padding: 60px; width: 100%; max-width: 450px; text-align: center; border: 1px solid #222;">
+            <h2 style="margin-bottom: 20px;">Client Access</h2>
+            <p style="color: var(--text-dim); margin-bottom: 30px;">Enter your unique PIN to access your event gallery.</p>
+            <input type="password" id="pin-entry" placeholder="PRIVATE PIN (Try 1234)" style="width: 100%; padding: 20px; background: #000; border: 1px solid #333; color: white; margin-bottom: 20px; text-align: center; letter-spacing: 5px;">
+            <button class="btn btn-accent" style="width: 100%;" onclick="validatePin()">Unlock Gallery</button>
+        </div>
+    </div>
+
+    <div id="page-dashboard" class="spa-page hidden">
+        <div class="section-header" style="text-align: left; padding-left: 5%;">
+            <span>EVENT PORTAL</span>
+            <h2 id="event-name">The Sharma Wedding</h2>
+            <p>October 24, 2025 • Udaipur</p>
+        </div>
+
+        <div class="tab-bar">
+            <div class="tab-btn active" id="tab-all" onclick="setTab('all')">Full Event Gallery (<span id="count-all">0</span>)</div>
+            <div class="tab-btn" id="tab-selected" onclick="setTab('selected')">Selected for Album (<span id="count-fav">0</span>)</div>
+        </div>
+
+        <div class="dashboard-layout">
+            <aside class="sidebar">
+                <div class="filter-group">
+                    <h4>FACE FILTER</h4>
+                    <div style="display: flex; gap: 10px;">
+                        <img src="https://i.pravatar.cc/100?u=bride" class="face-thumb" onclick="applyFilter('person', 'bride')" style="width: 60px; border-radius: 50%; cursor: pointer; border: 2px solid transparent;">
+                        <img src="https://i.pravatar.cc/100?u=groom" class="face-thumb" onclick="applyFilter('person', 'groom')" style="width: 60px; border-radius: 50%; cursor: pointer; border: 2px solid transparent;">
+                    </div>
+                </div>
+                <div class="filter-group">
+                    <h4>STAGES</h4>
+                    <select onchange="applyFilter('stage', this.value)" style="width: 100%; padding: 12px; background: #000; border: 1px solid #333; color: white;">
+                        <option value="all">All Stages</option>
+                        <option value="ceremony">Ceremony</option>
+                        <option value="reception">Reception</option>
+                    </select>
+                </div>
+                <button class="btn btn-outline" style="width: 100%;" onclick="alert('Sent to photographer!')">Submit Selection</button>
+            </aside>
+
+            <main class="photo-grid" id="photo-grid-main">
+                </main>
+        </div>
+    </div>
+
+    <script>
+        // MOCK DATABASE
+        const photoDB = [
+            { id: 1, stage: 'ceremony', person: 'bride', url: 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=800' },
+            { id: 2, stage: 'reception', person: 'groom', url: 'https://images.unsplash.com/photo-1519741497674-611481863552?w=800' },
+            { id: 3, stage: 'ceremony', person: 'bride', url: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=800' },
+            { id: 4, stage: 'ceremony', person: 'groom', url: 'https://images.unsplash.com/photo-1519225495810-7517c31230d6?w=800' },
+            { id: 5, stage: 'reception', person: 'bride', url: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=800' },
+            { id: 6, stage: 'reception', person: 'groom', url: 'https://images.unsplash.com/photo-1520854221256-17451cc331bf?w=800' }
+        ];
+
+        let selectedPhotos = new Set();
+        let currentTab = 'all';
+
+        // --- SPA ROUTER ---
+        function showPage(id) {
+            document.querySelectorAll('.spa-page').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`page-${id}`).classList.remove('hidden');
+            window.scrollTo(0, 0);
+            if(id === 'dashboard') renderPhotos();
+        }
+
+        // --- AUTH ---
+        function validatePin() {
+            const pin = document.getElementById('pin-entry').value;
+            if(pin === '1234') showPage('dashboard');
+            else alert("Invalid PIN. Use 1234");
+        }
+
+        // --- DASHBOARD LOGIC ---
+        function setTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(`tab-${tab}`).classList.add('active');
+            renderPhotos();
+        }
+
+        function renderPhotos(filterType = null, filterVal = 'all') {
+            const grid = document.getElementById('photo-grid-main');
+            grid.innerHTML = '';
+
+            let photos = currentTab === 'all' ? photoDB : photoDB.filter(p => selectedPhotos.has(p.id));
+
+            if(filterType && filterVal !== 'all') {
+                photos = photos.filter(p => p[filterType] === filterVal);
+            }
+
+            photos.forEach(p => {
+                const isSelected = selectedPhotos.has(p.id);
+                const card = document.createElement('div');
+                card.className = 'photo-card';
+                card.innerHTML = `
+                    <img src="${p.url}">
+                    <div class="select-mark ${isSelected ? 'active' : ''}" onclick="toggleSelect(${p.id})">
+                        ${isSelected ? '✓' : '+'}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            document.getElementById('count-all').innerText = photoDB.length;
+            document.getElementById('count-fav').innerText = selectedPhotos.size;
+        }
+
+        function toggleSelect(id) {
+            if(selectedPhotos.has(id)) selectedPhotos.delete(id);
+            else selectedPhotos.add(id);
+            renderPhotos();
+        }
+
+        function applyFilter(type, val) {
+            renderPhotos(type, val);
+        }
+
+        // --- UI EFFECTS ---
+        window.onscroll = () => {
+            const nav = document.getElementById('main-nav');
+            if(window.scrollY > 100) nav.classList.add('scrolled');
+            else nav.classList.remove('scrolled');
+        };
+
+        // Before/After Slider Logic
+        const slider = document.getElementById('ba-slider');
+        const handle = document.getElementById('ba-handle');
+        const afterImg = document.getElementById('ba-after');
+
+        slider.addEventListener('mousemove', (e) => {
+            const rect = slider.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const percent = (x / rect.width) * 100;
+            if(percent >= 0 && percent <= 100) {
+                handle.style.left = percent + '%';
+                afterImg.style.width = percent + '%';
+            }
+        });
+    </script>
+</body>
+</html>

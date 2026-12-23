@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AETHER OS | Quantum Production Suite</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=Outfit:wght@100;300;400;700&family=Playfair+Display:ital,wght@1,400;1,700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #030303;
+            --surface: #0a0a0a;
+            --panel: #111111;
+            --accent: #00f2ff;
+            --accent-dim: rgba(0, 242, 255, 0.1);
+            --gold: #d4af37;
+            --border: rgba(255, 255, 255, 0.05);
+            --transit: all 0.5s cubic-bezier(0.2, 1, 0.3, 1);
+            --glow: 0 0 20px rgba(0, 242, 255, 0.2);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; cursor: none; }
+        
+        body { 
+            background: var(--bg); 
+            color: #fff; 
+            font-family: 'Outfit', sans-serif; 
+            overflow-x: hidden;
+            scrollbar-width: none;
+        }
+
+        /* --- CUSTOM CURSOR --- */
+        #cursor {
+            width: 10px; height: 10px; background: var(--accent);
+            position: fixed; border-radius: 50%; pointer-events: none;
+            z-index: 10000; mix-blend-mode: difference; transition: transform 0.1s;
+        }
+        #cursor-follower {
+            width: 40px; height: 40px; border: 1px solid var(--accent);
+            position: fixed; border-radius: 50%; pointer-events: none;
+            z-index: 9999; transition: 0.15s ease-out;
+        }
+
+        .hidden { display: none !important; }
+
+        /* --- NEURAL SCANNER UI --- */
+        .scanner-line {
+            position: fixed; inset: 0; height: 2px; background: var(--accent);
+            box-shadow: 0 0 15px var(--accent); z-index: 9999;
+            pointer-events: none; animation: scan 4s infinite linear; opacity: 0.3;
+        }
+        @keyframes scan { 0% { top: -10%; } 100% { top: 110%; } }
+
+        /* --- NAVIGATION --- */
+        nav {
+            position: fixed; top: 0; width: 100%; padding: 30px 50px;
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 1000; background: linear-gradient(to bottom, #000, transparent);
+        }
+        .logo { font-family: 'Syncopate'; letter-spacing: 12px; font-weight: 700; color: #fff; font-size: 1.1rem; }
+        .nav-links { display: flex; gap: 40px; }
+        .nav-links a { 
+            text-decoration: none; color: #fff; font-size: 0.7rem; letter-spacing: 4px; 
+            text-transform: uppercase; opacity: 0.5; transition: 0.3s;
+        }
+        .nav-links a:hover { opacity: 1; color: var(--accent); text-shadow: var(--glow); }
+
+        /* --- LANDING HERO (3D SPATIAL) --- */
+        .hero {
+            height: 100vh; display: flex; flex-direction: column; 
+            justify-content: center; align-items: center; perspective: 1000px;
+        }
+        .hero-title { text-align: center; transform-style: preserve-3d; }
+        .hero-title h1 { 
+            font-family: 'Syncopate'; font-size: 12vw; line-height: 0.8; 
+            margin: 0; -webkit-text-stroke: 1px rgba(255,255,255,0.1); color: transparent;
+        }
+        .hero-title h1 span { color: #fff; -webkit-text-stroke: 0; display: block; }
+        
+        /* --- PORTFOLIO: KINETIC ARCHIVE --- */
+        .section-tag { font-family: 'Syncopate'; font-size: 0.6rem; color: var(--accent); letter-spacing: 10px; margin-bottom: 20px; display: block; }
+        
+        .portfolio-hub { padding: 100px 50px; }
+        .hub-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px; }
+        .hub-item { 
+            position: relative; overflow: hidden; border: 1px solid var(--border); 
+            height: 600px; transition: var(--transit);
+        }
+        .hub-item img { width: 100%; height: 100%; object-fit: cover; opacity: 0.6; transition: 1s; }
+        .hub-item:hover img { opacity: 1; transform: scale(1.1); }
+        .hub-item .info { 
+            position: absolute; inset: 0; padding: 40px; 
+            display: flex; flex-direction: column; justify-content: flex-end;
+            background: linear-gradient(to top, #000, transparent);
+        }
+
+        /* --- PLANS: DYNAMIC ENGINE --- */
+        .plans { padding: 100px 50px; background: var(--surface); }
+        .plans-container { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
+        .plan-card { 
+            padding: 60px 40px; background: var(--panel); border: 1px solid var(--border);
+            text-align: center; transition: 0.4s;
+        }
+        .plan-card:hover { border-color: var(--accent); transform: translateY(-10px); box-shadow: var(--glow); }
+        .plan-card h3 { font-family: 'Syncopate'; font-size: 1rem; margin-bottom: 20px; }
+        .plan-price { font-size: 4rem; font-weight: 700; color: var(--accent); margin-bottom: 30px; }
+        .plan-features { list-style: none; margin-bottom: 40px; font-size: 0.8rem; color: #777; line-height: 2; }
+
+        /* --- THE OS DASHBOARD (CLIENT CORE) --- */
+        .os-layout { 
+            display: grid; grid-template-columns: 80px 300px 1fr 380px; 
+            height: 100vh; padding-top: 80px; background: #000;
+        }
+        
+        /* Sidebar: System Icons */
+        .os-nav { border-right: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; padding: 20px 0; gap: 20px; }
+        .os-icon { 
+            width: 45px; height: 45px; border: 1px solid var(--border); border-radius: 12px;
+            display: flex; align-items: center; justify-content: center; transition: 0.3s;
+        }
+        .os-icon:hover, .os-icon.active { background: var(--accent); color: #000; border-color: var(--accent); box-shadow: var(--glow); }
+
+        /* Sidebar: Context Filters */
+        .os-context { border-right: 1px solid var(--border); padding: 30px; overflow-y: auto; }
+        .filter-group { margin-bottom: 40px; }
+        .face-id { 
+            width: 50px; height: 50px; border-radius: 50%; border: 2px solid transparent; 
+            cursor: pointer; transition: 0.3s; filter: grayscale(1);
+        }
+        .face-id:hover, .face-id.active { filter: grayscale(0); border-color: var(--accent); transform: scale(1.1); }
+
+        /* Main Workspace */
+        .os-workspace { padding: 40px; overflow-y: auto; }
+        .gallery-header { 
+            display: flex; justify-content: space-between; align-items: flex-end; 
+            margin-bottom: 40px; border-bottom: 1px solid var(--border); padding-bottom: 20px;
+        }
+        .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 15px; }
+        
+        .photo-atom { 
+            position: relative; aspect-ratio: 1; background: #111; border: 1px solid var(--border);
+            overflow: hidden; transition: 0.3s;
+        }
+        .photo-atom img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; }
+        .photo-atom:hover img { transform: scale(1.1); filter: brightness(0.4); }
+        
+        .selection-check {
+            position: absolute; top: 15px; right: 15px; width: 30px; height: 30px;
+            border-radius: 50%; border: 1px solid #fff; display: flex; align-items: center;
+            justify-content: center; font-size: 0.7rem; transition: 0.3s;
+        }
+        .photo-atom.selected { border: 2px solid var(--accent); }
+        .photo-atom.selected .selection-check { background: var(--accent); color: #000; border-color: var(--accent); }
+
+        /* Inspector Panel */
+        .os-inspector { background: var(--surface); border-left: 1px solid var(--border); padding: 30px; display: flex; flex-direction: column; gap: 30px; }
+        .inspect-preview { 
+            width: 100%; height: 250px; background: #000; border: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: center; overflow: hidden;
+        }
+        .inspect-preview img { max-width: 100%; max-height: 100%; }
+
+        /* --- DUEL MODE OVERLAY --- */
+        #duel-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.98); z-index: 5000;
+            display: flex; flex-direction: column; padding: 50px;
+        }
+        .duel-stage { display: flex; gap: 20px; flex: 1; align-items: center; }
+        .duel-frame { flex: 1; height: 80%; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; position: relative; }
+        .duel-frame img { max-width: 100%; max-height: 100%; }
+        .duel-pick { position: absolute; bottom: -60px; left: 50%; transform: translateX(-50%); }
+
+        /* --- NEURAL LOGIN --- */
+        #login-screen {
+            position: fixed; inset: 0; background: var(--bg); z-index: 9000;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .login-box { width: 450px; padding: 60px; background: var(--surface); border: 1px solid var(--border); text-align: center; }
+        .neon-input {
+            width: 100%; background: none; border: none; border-bottom: 2px solid var(--accent);
+            color: var(--accent); font-family: 'Syncopate'; font-size: 3rem; text-align: center;
+            margin: 40px 0; outline: none;
+        }
+
+        /* --- BUTTONS --- */
+        .btn {
+            background: transparent; border: 1px solid #fff; color: #fff;
+            padding: 15px 30px; font-family: 'Syncopate'; font-size: 0.6rem; letter-spacing: 4px;
+            cursor: pointer; transition: 0.3s; text-transform: uppercase;
+        }
+        .btn-accent { border-color: var(--accent); color: var(--accent); }
+        .btn-accent:hover { background: var(--accent); color: #000; box-shadow: var(--glow); }
+
+        /* --- UTILS --- */
+        .progress-bar { height: 4px; background: #111; width: 100%; margin-top: 10px; border-radius: 10px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: 1s; }
+
+    </style>
+</head>
+<body>
+
+    <div id="cursor"></div>
+    <div id="cursor-follower"></div>
+    <div class="scanner-line"></div>
+
+    <nav>
+        <div class="logo">AETHER</div>
+        <div class="nav-links">
+            <a href="#" onclick="showPage('portfolio')">Gallery</a>
+            <a href="#" onclick="showPage('plans')">Investment</a>
+            <a href="#" class="btn-accent" style="padding: 10px 20px; border-radius: 4px;" onclick="showPage('login')">Client Portal</a>
+        </div>
+    </nav>
+
+    <main id="page-portfolio" class="spa-page">
+        <section class="hero" id="hero-trigger">
+            <div class="hero-title" id="parallax-title">
+                <h1>IMMERSIVE</h1>
+                <h1><span>PRODUCTION</span></h1>
+                <h1>EST. 2026</h1>
+            </div>
+            <p style="margin-top: 50px; letter-spacing: 15px; opacity: 0.4;">BEYOND THE LENS</p>
+        </section>
+
+        <section class="portfolio-hub">
+            <span class="section-tag">CINEMATIC COLLECTIONS</span>
+            <div class="hub-grid">
+                <div class="hub-item" style="grid-column: span 8;">
+                    <img src="https://images.unsplash.com/photo-1519741497674-611481863552?w=1200">
+                    <div class="info">
+                        <h3>WORK FILMS</h3>
+                        <p>High-bitrate motion captures for luxury brands.</p>
+                    </div>
+                </div>
+                <div class="hub-item" style="grid-column: span 4;">
+                    <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=800">
+                    <div class="info"><h3>EDITORIAL</h3><p>Vogue Edition '26</p></div>
+                </div>
+                <div class="hub-item" style="grid-column: span 4;">
+                    <img src="https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=800">
+                    <div class="info"><h3>CULTURAL</h3><p>Sacred Union Series</p></div>
+                </div>
+                <div class="hub-item" style="grid-column: span 8;">
+                    <img src="https://images.unsplash.com/photo-1520854221256-17451cc331bf?w=1200">
+                    <div class="info"><h3>PRE-WEDDINGS</h3><p>Minimalist landscapes and intimacy.</p></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="page-plans" class="plans">
+            <span class="section-tag" style="text-align: center;">INVESTMENT STRUCTURE</span>
+            <div class="plans-container">
+                <div class="plan-card">
+                    <h3>THE ARCHIVE</h3>
+                    <div class="plan-price">$2.5K</div>
+                    <ul class="plan-features">
+                        <li>8 Hours Coverage</li>
+                        <li>Digital Master Vault</li>
+                        <li>Neural Face Selection</li>
+                    </ul>
+                    <button class="btn">ENQUIRE</button>
+                </div>
+                <div class="plan-card" style="border-color: var(--accent);">
+                    <h3>THE CINEMA</h3>
+                    <div class="plan-price">$5.8K</div>
+                    <ul class="plan-features">
+                        <li>12 Hours Coverage</li>
+                        <li>Motion & Stills Suite</li>
+                        <li>Hand-Crafted Silk Album</li>
+                    </ul>
+                    <button class="btn btn-accent">MOST POPULAR</button>
+                </div>
+                <div class="plan-card">
+                    <h3>THE VOID</h3>
+                    <div class="plan-price">$12K</div>
+                    <ul class="plan-features">
+                        <li>Multi-Day Destination</li>
+                        <li>Elite Retouching Metadata</li>
+                        <li>Global Usage Rights</li>
+                    </ul>
+                    <button class="btn">ENQUIRE</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <section id="page-login" class="spa-page hidden">
+        <div id="login-screen">
+            <div class="login-box">
+                <span class="section-tag">IDENTITY VERIFICATION</span>
+                <input type="password" id="pin-field" class="neon-input" placeholder="0000">
+                <button class="btn btn-accent" style="width: 100%;" onclick="verifyAccess()">INITIALIZE OS</button>
+                <p style="margin-top: 20px; font-size: 0.6rem; opacity: 0.3;">ACCESS KEY: 1234</p>
+            </div>
+        </div>
+    </section>
+
+    <main id="page-dashboard" class="spa-page hidden">
+        <div class="os-layout">
+            <aside class="os-nav">
+                <div class="os-icon active" onclick="setOSFilter('all')">G</div>
+                <div class="os-icon" onclick="setOSFilter('selected')">★</div>
+                <div class="os-icon" onclick="openDuel()">D</div>
+                <div class="os-icon" onclick="alert('Exporting High-Res Link...')">⤓</div>
+            </aside>
+
+            <aside class="os-context">
+                <div class="filter-group">
+                    <span class="section-tag" style="letter-spacing: 3px;">NEURAL FACE ID</span>
+                    <div style="display: flex; gap: 15px; margin-top: 15px;">
+                        <img src="https://i.pravatar.cc/100?u=bride" class="face-id" onclick="filterByFace('bride')" title="Bride">
+                        <img src="https://i.pravatar.cc/100?u=groom" class="face-id" onclick="filterByFace('groom')" title="Groom">
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <span class="section-tag" style="letter-spacing: 3px;">COLLECTIONS</span>
+                    <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 15px;">
+                        <button class="btn" style="text-align: left; padding: 10px; font-size: 0.5rem;" onclick="filterByStage('all')">ALL SHOTS</button>
+                        <button class="btn" style="text-align: left; padding: 10px; font-size: 0.5rem;" onclick="filterByStage('pre')">PRE-WEDDING</button>
+                        <button class="btn" style="text-align: left; padding: 10px; font-size: 0.5rem;" onclick="filterByStage('main')">CEREMONY</button>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <span class="section-tag" style="letter-spacing: 3px;">ALBUM PROGRESS</span>
+                    <p style="font-size: 0.7rem; margin: 10px 0;" id="progress-text">0/50 SELECTED</p>
+                    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+                </div>
+            </aside>
+
+            <main class="os-workspace">
+                <div class="gallery-header">
+                    <div>
+                        <h2 style="font-family: 'Syncopate'; font-size: 1.2rem;">PROJECT: AETHER_2026_SHARMA</h2>
+                        <p style="font-size: 0.6rem; color: #555;">STATUS: 422 RAW FILES SYNCED</p>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn btn-accent" style="padding: 10px 20px;" onclick="switchGalleryMode('all')">FULL ARCHIVE</button>
+                        <button class="btn" style="padding: 10px 20px;" onclick="switchGalleryMode('selected')">SELECTED</button>
+                    </div>
+                </div>
+
+                <div class="photo-grid" id="main-grid">
+                    </div>
+            </main>
+
+            <aside class="os-inspector">
+                <span class="section-tag">IMAGE INSPECTOR</span>
+                <div class="inspect-preview" id="inspect-view">
+                    <p style="opacity: 0.2; font-size: 0.6rem;">SELECT IMAGE TO ANALYZE</p>
+                </div>
+                
+                <div class="filter-group">
+                    <span class="section-tag" style="letter-spacing: 3px;">RETOUCHING NOTES</span>
+                    <textarea id="metadata-note" style="width: 100%; height: 120px; background: #000; border: 1px solid var(--border); color: #fff; padding: 15px; font-family: inherit; font-size: 0.8rem; outline: none; margin-top: 10px;" placeholder="Describe edits..."></textarea>
+                    <button class="btn btn-accent" style="width: 100%; margin-top: 10px;" onclick="saveNote()">SAVE METADATA</button>
+                </div>
+
+                <div style="background: var(--accent-dim); padding: 20px; border: 1px solid var(--accent);">
+                    <p style="font-size: 0.6rem; color: var(--accent); font-family: 'Syncopate';">DUEL MODE READY</p>
+                    <p style="font-size: 0.6rem; margin-top: 5px; opacity: 0.7;">Select two images to compare side-by-side.</p>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <div id="duel-overlay" class="hidden">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+            <h2 style="font-family: 'Syncopate';">IMAGE_DUEL_COMPARISON</h2>
+            <button class="btn" onclick="closeDuel()">EXIT_DUEL</button>
+        </div>
+        <div class="duel-stage" id="duel-stage">
+            </div>
+    </div>
+
+    <script>
+        // 1. DATA INITIALIZATION
+        const photoDB = Array.from({length: 30}, (_, i) => ({
+            id: i,
+            url: `https://picsum.photos/seed/${i + 500}/1000/1200`,
+            selected: false,
+            face: i % 2 === 0 ? 'bride' : 'groom',
+            stage: i < 15 ? 'pre' : 'main',
+            note: ''
+        }));
+
+        let activeGalleryView = 'all'; // or 'selected'
+        let currentInspected = null;
+        let duelSelection = [];
+
+        // 2. MOUSE & PARALLAX
+        const cursor = document.getElementById('cursor');
+        const follower = document.getElementById('cursor-follower');
+        
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+            follower.style.left = (e.clientX - 15) + 'px';
+            follower.style.top = (e.clientY - 15) + 'px';
+
+            const moveX = (e.clientX - window.innerWidth / 2) * 0.01;
+            const moveY = (e.clientY - window.innerHeight / 2) * 0.01;
+            const title = document.getElementById('parallax-title');
+            if(title) title.style.transform = `rotateY(${moveX}deg) rotateX(${-moveY}deg)`;
+        });
+
+        // 3. SPA ROUTING
+        function showPage(id) {
+            document.querySelectorAll('.spa-page').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`page-${id}`).classList.remove('hidden');
+            if(id === 'dashboard') render();
+            window.scrollTo(0,0);
+        }
+
+        // 4. AUTHENTICATION
+        function verifyAccess() {
+            if(document.getElementById('pin-field').value === '1234') {
+                showPage('dashboard');
+            } else {
+                alert("ACCESS DENIED: NEURAL LINK FAILED.");
+            }
+        }
+
+        // 5. GALLERY OS CORE
+        function render(filterType = null, filterVal = 'all') {
+            const grid = document.getElementById('main-grid');
+            grid.innerHTML = '';
+
+            let list = activeGalleryView === 'all' ? photoDB : photoDB.filter(p => p.selected);
+
+            if(filterType && filterVal !== 'all') {
+                list = list.filter(p => p[filterType] === filterVal);
+            }
+
+            list.forEach(p => {
+                const atom = document.createElement('div');
+                atom.className = `photo-atom ${p.selected ? 'selected' : ''}`;
+                atom.onclick = () => inspect(p);
+                atom.innerHTML = `
+                    <img src="${p.url}">
+                    <div class="selection-check" onclick="toggleSelect(event, ${p.id})">
+                        ${p.selected ? '✓' : '+'}
+                    </div>
+                `;
+                grid.appendChild(atom);
+            });
+
+            updateProgress();
+        }
+
+        function toggleSelect(e, id) {
+            e.stopPropagation();
+            const p = photoDB.find(x => x.id === id);
+            p.selected = !p.selected;
+            render();
+        }
+
+        function inspect(p) {
+            currentInspected = p;
+            document.getElementById('inspect-view').innerHTML = `<img src="${p.url}">`;
+            document.getElementById('metadata-note').value = p.note;
+            
+            // Queue for Duel Mode
+            if(duelSelection.length >= 2) duelSelection.shift();
+            duelSelection.push(p);
+        }
+
+        function saveNote() {
+            if(currentInspected) {
+                currentInspected.note = document.getElementById('metadata-note').value;
+                alert("Metadata Stored Successfully.");
+            }
+        }
+
+        function updateProgress() {
+            const selCount = photoDB.filter(p => p.selected).length;
+            const percent = (selCount / 50) * 100;
+            document.getElementById('progress-fill').style.width = `${percent}%`;
+            document.getElementById('progress-text').innerText = `${selCount}/50 SELECTED`;
+        }
+
+        function switchGalleryMode(m) {
+            activeGalleryView = m;
+            render();
+        }
+
+        // 6. FILTERING
+        function filterByFace(f) { render('face', f); }
+        function filterByStage(s) { render('stage', s); }
+
+        // 7. DUEL MODE
+        function openDuel() {
+            if(duelSelection.length < 2) {
+                alert("Select at least 2 photos by clicking them to start a Duel.");
+                return;
+            }
+            const stage = document.getElementById('duel-stage');
+            stage.innerHTML = `
+                <div class="duel-frame"><img src="${duelSelection[0].url}"><button class="btn duel-pick" onclick="winDuel(0)">CHOOSE LEFT</button></div>
+                <div class="duel-frame"><img src="${duelSelection[1].url}"><button class="btn duel-pick" onclick="winDuel(1)">CHOOSE RIGHT</button></div>
+            `;
+            document.getElementById('duel-overlay').classList.remove('hidden');
+        }
+
+        function closeDuel() { document.getElementById('duel-overlay').classList.add('hidden'); }
+        
+        function winDuel(index) {
+            const winner = duelSelection[index];
+            winner.selected = true;
+            alert("Choice confirmed and added to album.");
+            closeDuel();
+            render();
+        }
+
+        // INIT
+        showPage('portfolio');
+    </script>
+</body>
+</html>

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AETHER // MULTI-SITE OS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@700&family=JetBrains+Mono:wght@300&family=Outfit:wght@200;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent: #00ff66;
+            --bg-deep: #050505;
+            --panel: #0d0d0d;
+            --border: rgba(255, 255, 255, 0.08);
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; cursor: crosshair; }
+        body { background: var(--bg-deep); color: #fff; font-family: 'Outfit', sans-serif; overflow: hidden; height: 100vh; }
+
+        /* --- PERSISTENT FRAME --- */
+        #frame-nav {
+            position: fixed; left: 0; top: 0; bottom: 0; width: 80px;
+            border-right: 1px solid var(--border); display: flex; flex-direction: column;
+            align-items: center; padding: 30px 0; z-index: 100; background: var(--bg-deep);
+        }
+        .nav-icon { 
+            width: 40px; height: 40px; border: 1px solid var(--border); 
+            margin-bottom: 20px; display: flex; align-items: center; justify-content: center;
+            font-family: var(--font-mono); font-size: 0.7rem; transition: 0.3s;
+        }
+        .nav-icon:hover, .nav-icon.active { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 10px var(--accent); }
+
+        #main-viewport { margin-left: 80px; height: 100vh; overflow-y: auto; position: relative; scroll-behavior: smooth; }
+
+        /* --- PAGE 1: INDEX (HERO) --- */
+        .page-section { min-height: 100vh; padding: 60px; display: none; }
+        .page-section.active { display: block; animation: pageIn 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+        @keyframes pageIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .hero-text { font-family: 'Syncopate'; font-size: 8vw; line-height: 0.9; letter-spacing: -5px; }
+        .hero-text span { color: transparent; -webkit-text-stroke: 1px rgba(255,255,255,0.3); }
+
+        /* --- PAGE 2: ARCHIVE (PORTFOLIO) --- */
+        .archive-controls { display: flex; justify-content: space-between; margin-bottom: 40px; border-bottom: 1px solid var(--border); padding-bottom: 20px; }
+        .grid-container { display: grid; grid-template-columns: repeat(var(--grid-cols, 4), 1fr); gap: 15px; }
+        .grid-item { aspect-ratio: 3/4; background: #111; border: 1px solid var(--border); overflow: hidden; transition: 0.5s; filter: grayscale(1); }
+        .grid-item:hover { filter: grayscale(0); transform: scale(0.98); border-color: var(--accent); }
+        .grid-item img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* --- PAGE 3: PORTAL (AUTH) --- */
+        .auth-container { height: 80vh; display: flex; align-items: center; justify-content: center; }
+        .scanner-box { width: 400px; padding: 40px; border: 1px solid var(--accent); background: rgba(0,255,102,0.02); text-align: center; position: relative; }
+        .scanner-line { position: absolute; left: 0; width: 100%; height: 2px; background: var(--accent); top: 0; animation: scan 3s infinite linear; }
+        @keyframes scan { 0% { top: 0; opacity: 0; } 50% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+
+        /* --- PAGE 4: OS CORE (CLIENT DASHBOARD) --- */
+        .dashboard-layout { display: grid; grid-template-columns: 1fr 350px; gap: 30px; }
+        .roadmap-track { border-left: 2px solid var(--border); padding-left: 30px; position: relative; }
+        .step { margin-bottom: 40px; position: relative; opacity: 0.4; }
+        .step.complete { opacity: 1; color: var(--accent); }
+        .step::before { content: ""; position: absolute; left: -37px; top: 5px; width: 12px; height: 12px; border-radius: 50%; background: #222; border: 2px solid currentColor; }
+
+        /* --- UTILS --- */
+        .btn-tech { background: none; border: 1px solid var(--accent); color: var(--accent); padding: 10px 20px; font-family: var(--font-mono); font-size: 0.6rem; text-transform: uppercase; transition: 0.3s; }
+        .btn-tech:hover { background: var(--accent); color: #000; }
+        .glitch-text { font-family: var(--font-mono); color: var(--accent); font-size: 0.7rem; }
+
+    </style>
+</head>
+<body>
+
+    <nav id="frame-nav">
+        <div class="nav-icon active" onclick="route('index')" title="Home">01</div>
+        <div class="nav-icon" onclick="route('archive')" title="Archive">02</div>
+        <div class="nav-icon" onclick="route('studio')" title="Studio">03</div>
+        <div style="flex: 1;"></div>
+        <div class="nav-icon" onclick="route('portal')" title="Client Portal" style="border-color: var(--accent);">🔑</div>
+    </nav>
+
+    <div id="main-viewport">
+        
+        <section id="page-index" class="page-section active">
+            <p class="glitch-text">// STATUS: ONLINE</p>
+            <h1 class="hero-text">AETHER<br><span>STORY</span><br>TELLING</h1>
+            <div style="margin-top: 50px; max-width: 500px;">
+                <p style="color: #666; line-height: 1.8;">High-density visual production for the avant-garde. We don't just capture moments; we architect visual legacies.</p>
+                <button class="btn-tech" style="margin-top: 30px;" onclick="route('archive')">Enter Archive</button>
+            </div>
+        </section>
+
+        <section id="page-archive" class="page-section">
+            <div class="archive-controls">
+                <h2 style="font-family: 'Syncopate';">ARCHIVE_V.01</h2>
+                <div>
+                    <label class="glitch-text">GRID_DENSITY</label>
+                    <input type="range" min="2" max="6" value="4" oninput="adjustGrid(this.value)">
+                </div>
+            </div>
+            <div class="grid-container" id="archive-grid">
+                </div>
+        </section>
+
+        <section id="page-studio" class="page-section">
+            <h2 style="font-family: 'Syncopate'; margin-bottom: 40px;">THE_STUDIO</h2>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 100px;">
+                <div>
+                    <img src="https://picsum.photos/seed/studio/800/1000" style="width: 100%; filter: contrast(1.2) grayscale(1);">
+                </div>
+                <div>
+                    <p class="glitch-text" style="margin-bottom: 20px;">[ PHILOSOPHY ]</p>
+                    <p style="font-size: 1.5rem; font-weight: 200; line-height: 1.6;">Our studio operates at the intersection of raw human emotion and brutalist digital precision.</p>
+                    <div style="margin-top: 60px;">
+                        <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border); padding: 10px 0;">
+                            <span>LOCATION</span><span>LONDON / GLOBAL</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border); padding: 10px 0;">
+                            <span>ESTABLISHED</span><span>2018</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="page-portal" class="page-section">
+            <div class="auth-container">
+                <div class="scanner-box">
+                    <div class="scanner-line"></div>
+                    <p class="glitch-text" style="margin-bottom: 30px;">REQUIRED: NEURAL_PIN</p>
+                    <input type="password" id="client-pin" placeholder="****" style="background: none; border: none; border-bottom: 1px solid var(--accent); color: var(--accent); text-align: center; font-size: 2rem; width: 100%; outline: none; margin-bottom: 30px;">
+                    <button class="btn-tech" style="width: 100%;" onclick="checkAuth()">INITIALIZE_CLIENT_OS</button>
+                    <p style="margin-top: 20px; font-size: 0.6rem; color: #444;">DEMO_KEY: 1234</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="page-dashboard" class="page-section">
+            <div class="dashboard-layout">
+                <div class="main-panel">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px;">
+                        <h2 style="font-family: 'Syncopate';">PROJECT_048 // SHARMA</h2>
+                        <span class="glitch-text">ACTIVE_SESSION</span>
+                    </div>
+                    <div class="grid-container" style="--grid-cols: 3;">
+                        <div class="grid-item"><img src="https://picsum.photos/seed/a1/400/500"></div>
+                        <div class="grid-item"><img src="https://picsum.photos/seed/a2/400/500"></div>
+                        <div class="grid-item"><img src="https://picsum.photos/seed/a3/400/500"></div>
+                    </div>
+                </div>
+                <div class="sidebar-panel">
+                    <div style="background: var(--panel); padding: 25px; border: 1px solid var(--border); margin-bottom: 30px;">
+                        <p class="glitch-text" style="margin-bottom: 20px;">PRODUCTION_ROADMAP</p>
+                        <div class="roadmap-track">
+                            <div class="step complete">PHASE_01: PRODUCTION</div>
+                            <div class="step complete">PHASE_02: CULLING</div>
+                            <div class="step">PHASE_03: COLOR_GRADE</div>
+                            <div class="step">PHASE_04: DELIVERY</div>
+                        </div>
+                    </div>
+                    <div style="background: var(--panel); padding: 25px; border: 1px solid var(--border);">
+                        <p class="glitch-text" style="margin-bottom: 10px;">FINANCIAL_LEDGER</p>
+                        <p style="font-size: 0.7rem; color: #666;">BALANCE_DUE: $0.00</p>
+                        <p style="font-size: 1.2rem; margin-top: 10px;">$5,400.00 PAID</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        // 1. ROUTING LOGIC
+        function route(pageId) {
+            // Update UI
+            document.querySelectorAll('.page-section').forEach(p => p.classList.remove('active'));
+            document.getElementById(`page-${pageId}`).classList.add('active');
+            
+            document.querySelectorAll('.nav-icon').forEach(i => i.classList.remove('active'));
+            // Set active icon logic here...
+
+            // Auto-load contents
+            if(pageId === 'archive') renderArchive();
+        }
+
+        // 2. ARCHIVE ENGINE
+        function renderArchive() {
+            const grid = document.getElementById('archive-grid');
+            grid.innerHTML = '';
+            for(let i=0; i<12; i++) {
+                const item = document.createElement('div');
+                item.className = 'grid-item';
+                item.innerHTML = `<img src="https://picsum.photos/seed/${i+50}/600/800">`;
+                grid.appendChild(item);
+            }
+        }
+
+        function adjustGrid(val) {
+            document.getElementById('archive-grid').style.setProperty('--grid-cols', val);
+        }
+
+        // 3. AUTH ENGINE
+        function checkAuth() {
+            const pin = document.getElementById('client-pin').value;
+            if(pin === '1234') {
+                route('dashboard');
+            } else {
+                alert("ACCESS_DENIED: PIN_MISMATCH");
+            }
+        }
+
+        // Initialize Archive with images on load
+        renderArchive();
+    </script>
+</body>
+</html>

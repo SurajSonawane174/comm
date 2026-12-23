@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AETHER LUXE | Production Suite</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=Outfit:wght@100;300;600&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #050505;
+            --surface: #0f0f0f;
+            --accent: #d4af37;
+            --accent-glow: rgba(212, 175, 55, 0.4);
+            --border: rgba(255, 255, 255, 0.1);
+            --transit-slow: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+            --transit-fast: all 0.3s ease;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: var(--bg); color: #fff; font-family: 'Outfit', sans-serif; overflow-x: hidden; scroll-behavior: smooth; }
+        .hidden { display: none !important; }
+        
+        /* --- HIGH IMPACT ANIMATIONS --- */
+        @keyframes reveal { from { transform: translateY(100px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes pulse-gold { 0% { box-shadow: 0 0 0 0 var(--accent-glow); } 70% { box-shadow: 0 0 0 20px rgba(212, 175, 55, 0); } 100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0); } }
+        
+        .reveal { animation: reveal 1.2s forwards; }
+
+        /* --- NAVIGATION --- */
+        nav {
+            position: fixed; top: 0; width: 100%; padding: 30px 5%;
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 1000; transition: var(--transit-slow); background: linear-gradient(to bottom, rgba(0,0,0,0.8), transparent);
+        }
+        nav.scrolled { padding: 15px 5%; background: rgba(5,5,5,0.95); border-bottom: 1px solid var(--border); }
+        .logo { font-family: 'Syncopate'; letter-spacing: 10px; font-weight: 700; color: var(--accent); font-size: 1.2rem; }
+
+        /* --- LANDING HERO --- */
+        .hero {
+            height: 100vh; position: relative; display: flex; align-items: center; justify-content: center;
+            text-align: center; overflow: hidden;
+        }
+        .hero-video-bg { position: absolute; width: 100%; height: 100%; object-fit: cover; opacity: 0.4; z-index: -1; }
+        .hero-title { font-family: 'Syncopate'; font-size: clamp(3rem, 10vw, 8rem); line-height: 0.8; letter-spacing: -2px; }
+        .hero-title span { display: block; }
+        .hero-title .outline { -webkit-text-stroke: 1px #fff; color: transparent; }
+
+        /* --- PORTFOLIO CATEGORIES --- */
+        .portfolio-section { padding: 100px 5%; }
+        .cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 50px; }
+        .cat-card {
+            position: relative; height: 600px; overflow: hidden; border: 1px solid var(--border);
+            cursor: pointer; transition: var(--transit-slow);
+        }
+        .cat-card img { width: 100%; height: 100%; object-fit: cover; opacity: 0.6; transition: var(--transit-slow); }
+        .cat-card:hover img { opacity: 1; transform: scale(1.05); }
+        .cat-content { position: absolute; bottom: 40px; left: 40px; z-index: 2; }
+        .cat-content h3 { font-family: 'Syncopate'; font-size: 1.5rem; color: var(--accent); }
+
+        /* --- CLIENT DASHBOARD (THE OS) --- */
+        .os-container { display: grid; grid-template-columns: 300px 1fr 350px; height: 100vh; padding-top: 80px; }
+        .os-sidebar, .os-inspector { background: var(--surface); border: 1px solid var(--border); padding: 30px; overflow-y: auto; }
+        .os-main { padding: 30px; overflow-y: auto; }
+
+        .image-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px; }
+        .photo-card {
+            position: relative; aspect-ratio: 1; background: #000; border: 1px solid var(--border);
+            overflow: hidden; cursor: zoom-in;
+        }
+        .photo-card img { width: 100%; height: 100%; object-fit: cover; transition: var(--transit-fast); }
+        .photo-card:hover img { opacity: 0.3; }
+
+        /* --- SELECTION SYSTEM --- */
+        .sel-badge {
+            position: absolute; top: 15px; right: 15px; width: 30px; height: 30px;
+            border-radius: 50%; border: 1px solid #fff; display: flex; align-items: center; justify-content: center;
+            font-size: 0.8rem; transition: 0.3s;
+        }
+        .sel-badge.active { background: var(--accent); color: #000; border-color: var(--accent); animation: pulse-gold 2s infinite; }
+
+        /* --- THE DUEL (COMPARE MODE) --- */
+        #compare-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 2000;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .duel-box { display: flex; gap: 20px; width: 90%; height: 70vh; }
+        .duel-side { flex: 1; border: 1px solid var(--border); position: relative; overflow: hidden; }
+        .duel-side img { width: 100%; height: 100%; object-fit: contain; }
+
+        /* --- PRICING & PLANS --- */
+        .plans-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; padding: 100px 5%; }
+        .plan-card { padding: 60px; border: 1px solid var(--border); text-align: center; background: var(--surface); }
+        .plan-card.gold { border-color: var(--accent); }
+        .price { font-size: 3rem; font-family: 'Syncopate'; margin: 20px 0; color: var(--accent); }
+
+        /* UI Buttons */
+        .btn {
+            padding: 15px 30px; border: 1px solid #fff; background: transparent;
+            color: #fff; font-family: 'Syncopate'; font-size: 0.6rem; letter-spacing: 3px;
+            cursor: pointer; transition: 0.3s;
+        }
+        .btn-gold { border-color: var(--accent); color: var(--accent); }
+        .btn:hover { background: #fff; color: #000; }
+
+        @media (max-width: 1000px) {
+            .os-container { grid-template-columns: 1fr; }
+            .os-sidebar, .os-inspector { display: none; }
+            .cat-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav id="navbar">
+        <div class="logo">AETHER LUXE</div>
+        <div style="display: flex; gap: 30px;">
+            <a href="#" onclick="showPage('portfolio')" style="color: #fff; text-decoration: none; font-size: 0.7rem; letter-spacing: 2px;">WORK</a>
+            <a href="#plans" style="color: #fff; text-decoration: none; font-size: 0.7rem; letter-spacing: 2px;">PLANS</a>
+            <button class="btn btn-gold" style="padding: 10px 20px;" onclick="showPage('login')">PORTAL</button>
+        </div>
+    </nav>
+
+    <main id="page-portfolio" class="spa-page">
+        <section class="hero">
+            <img src="https://images.unsplash.com/photo-1519225495810-7517c31230d6?w=1920" class="hero-video-bg">
+            <div class="hero-title reveal">
+                <span class="outline">FRAME THE</span>
+                <span>FUTURE</span>
+            </div>
+        </section>
+
+        <section class="portfolio-section">
+            <div class="logo" style="margin-bottom: 20px; font-size: 0.7rem; opacity: 0.5;">ARCHIVES '26</div>
+            <div class="cat-grid">
+                <div class="cat-card">
+                    <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=800">
+                    <div class="cat-content"><h3>WORK FILMS</h3><p>Cinematic Storytelling</p></div>
+                </div>
+                <div class="cat-card">
+                    <img src="https://images.unsplash.com/photo-1520854221256-17451cc331bf?w=800">
+                    <div class="cat-content"><h3>EDITORIAL</h3><p>Vogue Edition</p></div>
+                </div>
+                <div class="cat-card">
+                    <img src="https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=800">
+                    <div class="cat-content"><h3>PRE-WEDDINGS</h3><p>Destination Rituals</p></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="plans" class="plans-grid">
+            <div class="plan-card">
+                <span>ESSENTIAL</span>
+                <div class="price">$3.5k</div>
+                <button class="btn">ENQUIRE</button>
+            </div>
+            <div class="plan-card gold">
+                <span>SIGNATURE</span>
+                <div class="price">$6.2k</div>
+                <button class="btn btn-gold">MOST POPULAR</button>
+            </div>
+            <div class="plan-card">
+                <span>ELITE</span>
+                <div class="price">$10k+</div>
+                <button class="btn">ENQUIRE</button>
+            </div>
+        </section>
+    </main>
+
+    <main id="page-login" class="spa-page hidden" style="height:100vh; display:flex; align-items:center; justify-content:center;">
+        <div style="width: 400px; padding: 60px; background: var(--surface); border: 1px solid var(--border); text-align:center;">
+            <p style="letter-spacing:5px; color:var(--accent); font-size:0.7rem; margin-bottom:20px;">ENCRYPTED ACCESS</p>
+            <input type="password" id="pin" placeholder="ENTER PIN" style="width:100%; background:none; border:none; border-bottom:1px solid #333; color:#fff; font-size:2rem; text-align:center; outline:none; margin-bottom:40px;">
+            <button class="btn btn-gold" style="width:100%" onclick="tryLogin()">AUTHENTICATE</button>
+            <p style="margin-top:20px; opacity:0.3; font-size:0.6rem;">PIN: 1234</p>
+        </div>
+    </main>
+
+    <main id="page-dashboard" class="spa-page hidden">
+        <div class="os-container">
+            <aside class="os-sidebar">
+                <div style="margin-bottom: 40px;">
+                    <p style="font-size:0.6rem; color:var(--accent); letter-spacing:3px; margin-bottom:15px;">FACE DETECTION</p>
+                    <div style="display:flex; gap:10px;">
+                        <img src="https://i.pravatar.cc/100?u=1" class="btn" style="width:60px; height:60px; border-radius:50%; padding:0;" onclick="filter('person', 'bride')">
+                        <img src="https://i.pravatar.cc/100?u=2" class="btn" style="width:60px; height:60px; border-radius:50%; padding:0;" onclick="filter('person', 'groom')">
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 40px;">
+                    <p style="font-size:0.6rem; color:var(--accent); letter-spacing:3px; margin-bottom:15px;">COLLECTIONS</p>
+                    <button class="btn" style="width:100%; text-align:left; margin-bottom:10px;" onclick="filter('stage', 'all')">FULL ARCHIVE</button>
+                    <button class="btn" style="width:100%; text-align:left; margin-bottom:10px;" onclick="filter('stage', 'pre')">PRE-WEDDING</button>
+                    <button class="btn" style="width:100%; text-align:left;" onclick="filter('stage', 'main')">MAIN EVENT</button>
+                </div>
+
+                <div style="background: #1a1a1a; padding: 20px; border: 1px solid var(--border);">
+                    <p id="sel-stat" style="font-family:'Syncopate'; font-size:0.8rem;">0 SELECTED</p>
+                    <p style="font-size:0.6rem; opacity:0.5; margin-top:5px;">FOR PHYSICAL ALBUM</p>
+                </div>
+            </aside>
+
+            <main class="os-main">
+                <header style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:40px;">
+                    <div>
+                        <h2 style="font-family:'Syncopate'; font-size:1.5rem;">SHARMA_RECEPTION_RAW</h2>
+                        <p style="font-size:0.7rem; opacity:0.5;">240 Captures Found</p>
+                    </div>
+                    <div style="display:flex; gap:10px;">
+                        <button class="btn" onclick="toggleView('all')">ARCHIVE</button>
+                        <button class="btn btn-gold" onclick="toggleView('selected')">MY SELECTION</button>
+                    </div>
+                </header>
+
+                <div class="image-grid" id="main-grid">
+                    </div>
+            </main>
+
+            <aside class="os-inspector">
+                <p style="font-size:0.6rem; color:var(--accent); letter-spacing:3px; margin-bottom:15px;">INSPECTOR</p>
+                <div id="inspector-preview" style="height:250px; background:#000; border:1px solid var(--border); margin-bottom:20px; display:flex; align-items:center; justify-content:center;">
+                    <p style="opacity:0.3; font-size:0.7rem;">SELECT IMAGE</p>
+                </div>
+                
+                <button class="btn" style="width:100%; margin-bottom:20px;" onclick="openDuel()">DUEL MODE (COMPARE)</button>
+
+                <p style="font-size:0.6rem; color:var(--accent); letter-spacing:3px; margin-bottom:10px;">RETOUCHING NOTES</p>
+                <textarea id="notes" style="width:100%; height:100px; background:#000; border:1px solid var(--border); color:#fff; padding:10px; font-size:0.8rem; outline:none;"></textarea>
+                <button class="btn btn-gold" style="width:100%; margin-top:10px;">SAVE METADATA</button>
+            </aside>
+        </div>
+    </main>
+
+    <div id="compare-overlay" class="hidden">
+        <button class="btn" style="position:absolute; top:40px; right:40px;" onclick="closeDuel()">CLOSE EXIT</button>
+        <h2 style="font-family:'Syncopate'; margin-bottom:30px;">DUEL MODE: DECIDE THE BEST</h2>
+        <div class="duel-box" id="duel-box">
+            </div>
+    </div>
+
+    <script>
+        // MOCK DATA
+        const photos = Array.from({length: 15}, (_, i) => ({
+            id: i,
+            url: `https://picsum.photos/seed/${i + 123}/1000/1200`,
+            selected: false,
+            person: i % 2 === 0 ? 'bride' : 'groom',
+            stage: i < 7 ? 'pre' : 'main'
+        }));
+
+        let currentView = 'all';
+        let duelSelection = [];
+
+        function showPage(id) {
+            document.querySelectorAll('.spa-page').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`page-${id}`).classList.remove('hidden');
+            if(id === 'dashboard') render();
+        }
+
+        function tryLogin() {
+            if(document.getElementById('pin').value === '1234') showPage('dashboard');
+            else alert("DENIED.");
+        }
+
+        function render(filterType = null, filterVal = null) {
+            const grid = document.getElementById('main-grid');
+            grid.innerHTML = '';
+
+            let data = currentView === 'all' ? photos : photos.filter(p => p.selected);
+
+            if(filterType && filterVal !== 'all') {
+                data = data.filter(p => p[filterType] === filterVal);
+            }
+
+            data.forEach(p => {
+                const card = document.createElement('div');
+                card.className = 'photo-card';
+                card.onclick = () => inspect(p);
+                card.innerHTML = `
+                    <img src="${p.url}">
+                    <div class="sel-badge ${p.selected ? 'active' : ''}" onclick="toggleSelect(event, ${p.id})">
+                        ${p.selected ? '✓' : '+'}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            document.getElementById('sel-stat').innerText = `${photos.filter(p => p.selected).length} SELECTED`;
+        }
+
+        function toggleSelect(e, id) {
+            e.stopPropagation();
+            const p = photos.find(x => x.id === id);
+            p.selected = !p.selected;
+            render();
+        }
+
+        function inspect(p) {
+            document.getElementById('inspector-preview').innerHTML = `<img src="${p.url}" style="max-width:100%; max-height:100%;">`;
+            // Add to duel selection logic
+            if(duelSelection.length >= 2) duelSelection.shift();
+            duelSelection.push(p);
+        }
+
+        function openDuel() {
+            if(duelSelection.length < 2) {
+                alert("Select at least 2 photos by clicking them first!");
+                return;
+            }
+            const box = document.getElementById('duel-box');
+            box.innerHTML = `
+                <div class="duel-side"><img src="${duelSelection[0].url}"></div>
+                <div class="duel-side"><img src="${duelSelection[1].url}"></div>
+            `;
+            document.getElementById('compare-overlay').classList.remove('hidden');
+        }
+
+        function closeDuel() { document.getElementById('compare-overlay').classList.add('hidden'); }
+        function toggleView(v) { currentView = v; render(); }
+        function filter(type, val) { render(type, val); }
+
+        window.onscroll = () => {
+            const nav = document.getElementById('navbar');
+            if(window.scrollY > 50) nav.classList.add('scrolled');
+            else nav.classList.remove('scrolled');
+        };
+
+        // Init
+        showPage('portfolio');
+    </script>
+</body>
+</html>

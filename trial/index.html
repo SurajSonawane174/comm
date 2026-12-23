@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ethereal Moments | Luxury Photography & Client Portal</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- CSS VARIABLES & RESET --- */
+        :root {
+            --bg: #0f0f0f;
+            --surface: #1a1a1a;
+            --accent: #d4af37; /* Luxury Gold */
+            --text-main: #ffffff;
+            --text-dim: #a0a0a0;
+            --transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            background-color: var(--bg); 
+            color: var(--text-main); 
+            font-family: 'Inter', sans-serif; 
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, .logo { font-family: 'Playfair Display', serif; }
+        a { text-decoration: none; color: inherit; transition: var(--transition); }
+        ul { list-style: none; }
+        .hidden { display: none !important; }
+
+        /* --- NAVIGATION --- */
+        nav {
+            position: fixed;
+            top: 0; width: 100%;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 1.5rem 5%;
+            background: rgba(15, 15, 15, 0.9);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .logo { font-size: 1.5rem; letter-spacing: 3px; font-weight: 700; color: var(--accent); }
+        .nav-links { display: flex; gap: 2rem; align-items: center; }
+        .nav-links a:hover { color: var(--accent); }
+
+        /* --- BUTTONS --- */
+        .btn {
+            padding: 0.8rem 1.8rem;
+            cursor: pointer;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            border: none;
+            transition: var(--transition);
+        }
+        .btn-gold { background: var(--accent); color: #000; }
+        .btn-gold:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(212, 175, 55, 0.2); }
+        .btn-outline { background: transparent; border: 1px solid white; color: white; }
+        .btn-outline:hover { background: white; color: black; }
+
+        /* --- SECTION: HERO --- */
+        .hero {
+            height: 100vh;
+            display: flex; align-items: center; justify-content: center;
+            text-align: center;
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), 
+                        url('https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+        }
+        .hero-content h1 { font-size: 4.5rem; margin-bottom: 1rem; }
+        .hero-content p { font-size: 1.2rem; color: var(--text-dim); margin-bottom: 2rem; }
+        .hero-btns { display: flex; gap: 1rem; justify-content: center; }
+
+        /* --- SECTION: PORTFOLIO GRID --- */
+        .section-padding { padding: 6rem 5%; }
+        .section-title { text-align: center; margin-bottom: 3rem; font-size: 2.5rem; }
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+        .album-card {
+            position: relative;
+            height: 450px;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .album-card img { width: 100%; height: 100%; object-fit: cover; transition: var(--transition); }
+        .album-info {
+            position: absolute; bottom: 0; left: 0; right: 0;
+            padding: 2rem;
+            background: linear-gradient(transparent, rgba(0,0,0,0.9));
+        }
+        .album-card:hover img { transform: scale(1.05); }
+
+        /* --- TESTIMONIALS --- */
+        .testimonials { background: var(--surface); text-align: center; }
+        .testimonial-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; }
+        .test-item { padding: 2rem; border: 1px solid #333; font-style: italic; }
+        .test-item b { display: block; margin-top: 1rem; color: var(--accent); font-style: normal; }
+
+        /* --- CLIENT PORTAL UI --- */
+        .portal-auth {
+            height: 80vh; display: flex; align-items: center; justify-content: center;
+        }
+        .auth-card {
+            background: var(--surface); padding: 3rem; width: 100%; max-width: 450px;
+            text-align: center; border-radius: 4px;
+        }
+        .auth-card input {
+            width: 100%; padding: 1rem; margin: 1.5rem 0;
+            background: #000; border: 1px solid #333; color: white; text-align: center;
+        }
+
+        /* --- DASHBOARD LAYOUT --- */
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 2rem;
+            padding-top: 100px;
+        }
+        .sidebar {
+            background: var(--surface);
+            padding: 2rem;
+            height: calc(100vh - 100px);
+            position: sticky; top: 100px;
+        }
+        .filter-group { margin-bottom: 2rem; }
+        .filter-group h4 { color: var(--accent); margin-bottom: 1rem; font-size: 0.9rem; text-transform: uppercase; }
+        .filter-group label { display: block; margin-bottom: 0.5rem; font-size: 0.85rem; cursor: pointer; }
+        
+        .image-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem;
+        }
+        .photo-item { position: relative; aspect-ratio: 2/3; background: #222; overflow: hidden; }
+        .photo-item img { width: 100%; height: 100%; object-fit: cover; }
+        .photo-actions {
+            position: absolute; inset: 0; background: rgba(0,0,0,0.4);
+            display: flex; gap: 1rem; align-items: center; justify-content: center;
+            opacity: 0; transition: var(--transition);
+        }
+        .photo-item:hover .photo-actions { opacity: 1; }
+
+        /* --- UPLOAD AREA --- */
+        .upload-section {
+            border: 2px dashed #444; padding: 2rem; text-align: center; margin-bottom: 2rem;
+            transition: var(--transition);
+        }
+        .upload-section:hover { border-color: var(--accent); background: rgba(212, 175, 55, 0.05); }
+
+        /* --- FOOTER --- */
+        footer { padding: 4rem 5%; background: #050505; border-top: 1px solid #1a1a1a; text-align: center; }
+        .social-links { margin: 1.5rem 0; display: flex; justify-content: center; gap: 1.5rem; }
+
+        /* --- MOBILE --- */
+        @media (max-width: 900px) {
+            .dashboard-container { grid-template-columns: 1fr; }
+            .sidebar { height: auto; position: static; }
+            .hero-content h1 { font-size: 2.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">ETHEREAL</div>
+        <ul class="nav-links">
+            <li><a href="#" onclick="route('portfolio')">Portfolio</a></li>
+            <li><a href="#" onclick="route('portfolio')">About</a></li>
+            <li><button class="btn btn-gold" onclick="route('portal')">Client Portal</button></li>
+        </ul>
+    </nav>
+
+    <div id="page-portfolio" class="spa-page">
+        <header class="hero">
+            <div class="hero-content">
+                <h1>Crafting Visual Legacies</h1>
+                <p>Award-winning Wedding & Editorial Photography</p>
+                <div class="hero-btns">
+                    <button class="btn btn-gold" onclick="document.getElementById('gallery').scrollIntoView()">View Work</button>
+                    <button class="btn btn-outline" onclick="route('portal')">Access Your Event</button>
+                </div>
+            </div>
+        </header>
+
+        <section id="gallery" class="section-padding">
+            <h2 class="section-title">The Collections</h2>
+            <div class="gallery-grid">
+                <div class="album-card">
+                    <img src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=800&q=80" alt="Weddings">
+                    <div class="album-info"><h3>Weddings</h3><p>Royal & Destination</p></div>
+                </div>
+                <div class="album-card">
+                    <img src="https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=800&q=80" alt="Engagements">
+                    <div class="album-info"><h3>Engagements</h3><p>Intimate Stories</p></div>
+                </div>
+                <div class="album-card">
+                    <img src="https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=800&q=80" alt="Haldi">
+                    <div class="album-info"><h3>Haldi & Traditions</h3><p>Vibrant Cultures</p></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section-padding testimonials">
+            <h2 class="section-title">Love Notes</h2>
+            <div class="testimonial-grid">
+                <div class="test-item">"The way they captured the lighting during our Vows was magical. Truly the best in the business."<b>— Sarah & Mark</b></div>
+                <div class="test-item">"Incredible eye for detail. They made us feel so comfortable during our pre-wedding shoot."<b>— Priya & Arjun</b></div>
+            </div>
+        </section>
+
+        <footer>
+            <h3>Let's Capture Your Story</h3>
+            <p>Available for Worldwide Travel</p>
+            <div class="social-links">
+                <a href="#">Instagram</a> / <a href="#">Vogue Wedding</a> / <a href="#">Pinterest</a>
+            </div>
+            <p style="color: #444; font-size: 0.8rem; margin-top: 2rem;">&copy; 2026 Ethereal Moments Photography. All Rights Reserved.</p>
+        </footer>
+    </div>
+
+    <div id="page-portal-login" class="spa-page hidden">
+        <section class="portal-auth">
+            <div class="auth-card">
+                <h2>Event Access</h2>
+                <p>Enter your private access code or scan your QR code.</p>
+                <input type="password" id="client-code" placeholder="Enter PIN (e.g. 1234)">
+                <button class="btn btn-gold" style="width:100%" onclick="simulateLogin()">Unlock Event</button>
+                <p style="margin-top: 1.5rem; font-size: 0.8rem; color: var(--text-dim);">
+                    <a href="#" onclick="alert('Simulating Camera...')">📷 Scan QR Invite</a>
+                </p>
+            </div>
+        </section>
+    </div>
+
+    <div id="page-dashboard" class="spa-page hidden section-padding">
+        <div class="dashboard-header" style="margin-bottom: 2rem; border-bottom: 1px solid #333; padding-bottom: 1rem; display: flex; justify-content: space-between; align-items: flex-end;">
+            <div>
+                <h1 id="event-name">The Sharma Wedding</h1>
+                <p>New Delhi • October 2025</p>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn btn-outline" onclick="toggleFamilyAccess()">Family Member Access</button>
+                <button class="btn btn-gold">Download All</button>
+            </div>
+        </div>
+
+        <div class="dashboard-container">
+            <aside class="sidebar">
+                <div class="filter-group">
+                    <h4>Event Stage</h4>
+                    <select style="width: 100%; padding: 0.5rem; background: #000; color: #fff;">
+                        <option>All Images</option>
+                        <option>Engagement</option>
+                        <option>Haldi & Mehendi</option>
+                        <option>Wedding Ceremony</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <h4>Vibe / Emotion</h4>
+                    <label><input type="checkbox"> Candid</label>
+                    <label><input type="checkbox"> Posed Portraits</label>
+                    <label><input type="checkbox"> Emotional Moments</label>
+                </div>
+
+                <div class="filter-group">
+                    <h4>AI Face Filter</h4>
+                    <label><input type="checkbox"> Show only the Bride</label>
+                    <label><input type="checkbox"> Show Me</label>
+                    <label><input type="checkbox"> Group Photos</label>
+                </div>
+            </aside>
+
+            <main>
+                <div id="family-upload-area" class="upload-section hidden">
+                    <h3>Contribution Portal</h3>
+                    <p>Logged in as: Family Member</p>
+                    <div style="margin: 1rem 0; border: 1px dashed #666; padding: 2rem;">
+                        Drag and drop family snaps here
+                    </div>
+                    <button class="btn btn-outline">Upload From Device</button>
+                </div>
+
+                <div class="image-grid" id="main-photo-grid">
+                    </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // 1. SPA ROUTING SYSTEM
+        function route(target) {
+            document.querySelectorAll('.spa-page').forEach(page => page.classList.add('hidden'));
+            
+            if (target === 'portfolio') {
+                document.getElementById('page-portfolio').classList.remove('hidden');
+            } else if (target === 'portal') {
+                document.getElementById('page-portal-login').classList.remove('hidden');
+            } else if (target === 'dashboard') {
+                document.getElementById('page-dashboard').classList.remove('hidden');
+                loadEventPhotos();
+            }
+            window.scrollTo(0,0);
+        }
+
+        // 2. AUTHENTICATION SIMULATION
+        function simulateLogin() {
+            const pin = document.getElementById('client-code').value;
+            if (pin === "1234") {
+                route('dashboard');
+            } else {
+                alert("Incorrect PIN. Try 1234 for demo.");
+            }
+        }
+
+        // 3. EVENT DASHBOARD LOGIC
+        function loadEventPhotos() {
+            const grid = document.getElementById('main-photo-grid');
+            grid.innerHTML = ''; // Clear previous
+            
+            // Mock data - Using Unsplash wedding placeholders
+            const photos = [
+                'wedding', 'bride', 'groom', 'ceremony', 'flowers', 'party', 
+                'cake', 'dance', 'love', 'celebration', 'indian-wedding', 'vows'
+            ];
+
+            photos.forEach(tag => {
+                const item = document.createElement('div');
+                item.className = 'photo-item';
+                item.innerHTML = `
+                    <img src="https://source.unsplash.com/random/600x900/?${tag}" alt="${tag}">
+                    <div class="photo-actions">
+                        <button class="btn btn-gold" style="padding: 0.5rem;">♥</button>
+                        <button class="btn btn-outline" style="padding: 0.5rem;">↓</button>
+                    </div>
+                `;
+                grid.appendChild(item);
+            });
+        }
+
+        // 4. FAMILY UPLOAD TOGGLE
+        function toggleFamilyAccess() {
+            const area = document.getElementById('family-upload-area');
+            area.classList.toggle('hidden');
+            if(!area.classList.contains('hidden')) {
+                area.scrollIntoView({behavior: 'smooth'});
+            }
+        }
+
+        // Initial Route
+        route('portfolio');
+    </script>
+</body>
+</html>

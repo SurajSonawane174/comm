@@ -1,0 +1,42 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+#root{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Brandon Grot W01 Light";
+}
+body {
+  margin: 0;
+  overflow-x: hidden;
+}
+/* For Chrome, Edge, Safari */
+::-webkit-scrollbar {
+  width: 3px;              /* super thin */
+  height: 3px;             /* thin horizontal scrollbar */
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;  /* fully transparent track */
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.25); /* faint white thumb */
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.5); /* more visible on hover */
+}
+
+/* For Firefox */
+html {
+  scrollbar-width: thin;  
+  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+}
+
+.font-none{
+  font-family: none;
+}

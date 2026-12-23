@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AETHER VOID | Quantum Photography Suite</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=Outfit:wght@100;300;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #020202;
+            --accent: #00f2ff; /* Cyber Neon Blue */
+            --gold: #d4af37;
+            --panel: rgba(20, 20, 20, 0.7);
+            --border: rgba(0, 242, 255, 0.15);
+            --glow: 0 0 15px rgba(0, 242, 255, 0.3);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; cursor: crosshair; }
+        body { background: var(--bg); color: #fff; font-family: 'Outfit', sans-serif; overflow-x: hidden; }
+
+        /* --- FUTURISTIC SCROLLBAR --- */
+        ::-webkit-scrollbar { width: 2px; }
+        ::-webkit-scrollbar-thumb { background: var(--accent); }
+
+        /* --- BACKGROUND MESH --- */
+        .mesh {
+            position: fixed; inset: 0; z-index: -1;
+            background-image: radial-gradient(circle at 50% 50%, #111 0%, #020202 100%);
+            opacity: 0.5;
+        }
+
+        /* --- NAVIGATION HUD --- */
+        nav {
+            position: fixed; top: 30px; left: 50%; transform: translateX(-50%);
+            width: 90%; max-width: 1200px; padding: 20px 40px;
+            background: var(--panel); backdrop-filter: blur(20px);
+            border: 1px solid var(--border); border-radius: 100px;
+            display: flex; justify-content: space-between; align-items: center; z-index: 1000;
+        }
+        .nav-links { display: flex; gap: 40px; }
+        .nav-links a { 
+            text-decoration: none; color: #fff; font-size: 0.7rem; 
+            letter-spacing: 4px; text-transform: uppercase; transition: 0.3s;
+        }
+        .nav-links a:hover { color: var(--accent); text-shadow: var(--glow); }
+
+        /* --- HERO: 3D DEPTH --- */
+        .hero {
+            height: 100vh; display: flex; align-items: center; justify-content: center;
+            perspective: 1000px; overflow: hidden;
+        }
+        .hero-text {
+            text-align: center; z-index: 10; transform-style: preserve-3d;
+        }
+        .hero-text h1 {
+            font-family: 'Syncopate'; font-size: 10vw; line-height: 0.8;
+            background: linear-gradient(to bottom, #fff, #444);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+
+        /* --- PORTFOLIO: FILM STRIP --- */
+        .film-container { padding: 100px 0; }
+        .film-track {
+            display: flex; gap: 20px; padding: 40px;
+            overflow-x: auto; scrollbar-width: none;
+        }
+        .film-card {
+            min-width: 450px; height: 600px; position: relative;
+            filter: grayscale(1); transition: 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+            border: 1px solid var(--border);
+        }
+        .film-card:hover { filter: grayscale(0); transform: scale(1.02) translateY(-20px); border-color: var(--accent); }
+        .film-card img { width: 100%; height: 100%; object-fit: cover; }
+        .film-card .meta {
+            position: absolute; top: 20px; left: 20px; font-size: 0.6rem;
+            background: rgba(0,0,0,0.8); padding: 5px 10px; border-radius: 4px;
+        }
+
+        /* --- THE OS DASHBOARD --- */
+        .os-wrapper {
+            display: grid; grid-template-columns: 80px 1fr 380px;
+            height: 100vh; padding-top: 100px; background: #000;
+        }
+
+        /* Left Icon Bar */
+        .os-icon-bar {
+            display: flex; flex-direction: column; align-items: center; 
+            gap: 30px; padding: 20px; border-right: 1px solid var(--border);
+        }
+        .icon-btn {
+            width: 40px; height: 40px; border: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 8px; font-size: 0.8rem; transition: 0.3s;
+        }
+        .icon-btn:hover, .icon-btn.active { background: var(--accent); color: #000; box-shadow: var(--glow); }
+
+        /* Grid View */
+        .os-canvas { padding: 40px; overflow-y: auto; }
+        .gallery-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px;
+        }
+        .unit {
+            position: relative; aspect-ratio: 1; border: 1px solid #111; overflow: hidden;
+        }
+        .unit img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; }
+        .unit:hover img { transform: scale(1.1); filter: brightness(0.5); }
+
+        /* Selection Status */
+        .ai-badge {
+            position: absolute; top: 10px; left: 10px; font-size: 10px;
+            color: var(--accent); font-weight: bold; opacity: 0; transition: 0.3s;
+        }
+        .unit:hover .ai-badge { opacity: 1; }
+        .unit.selected { border: 2px solid var(--accent); }
+
+        /* Right Command Panel */
+        .os-panel {
+            background: #050505; border-left: 1px solid var(--border);
+            padding: 30px; display: flex; flex-direction: column; gap: 30px;
+        }
+        .data-card {
+            background: #0a0a0a; padding: 20px; border: 1px solid #1a1a1a;
+        }
+        .data-header { font-size: 0.6rem; letter-spacing: 2px; color: var(--accent); margin-bottom: 15px; }
+
+        /* Comparison Toggle */
+        .compare-switch {
+            display: flex; width: 100%; background: #000; border: 1px solid var(--border);
+            border-radius: 4px; overflow: hidden;
+        }
+        .switch-btn {
+            flex: 1; padding: 12px; border: none; background: transparent; color: #fff;
+            font-size: 0.6rem; font-family: 'Syncopate'; transition: 0.3s;
+        }
+        .switch-btn.active { background: var(--accent); color: #000; }
+
+        /* --- SCANNER ANIMATION --- */
+        .scanner {
+            position: fixed; top: 0; left: 0; width: 100%; height: 2px;
+            background: var(--accent); box-shadow: var(--glow);
+            z-index: 2000; animation: scan 3s infinite linear; pointer-events: none;
+        }
+        @keyframes scan { 0% { top: 0; } 100% { top: 100vh; } }
+
+        /* --- BUTTONS --- */
+        .btn-neon {
+            padding: 15px 40px; background: transparent; border: 1px solid var(--accent);
+            color: var(--accent); font-family: 'Syncopate'; font-size: 0.7rem;
+            position: relative; overflow: hidden; transition: 0.3s;
+        }
+        .btn-neon:hover { background: var(--accent); color: #000; box-shadow: var(--glow); }
+
+        .hidden { display: none !important; }
+
+    </style>
+</head>
+<body>
+
+    <div class="mesh"></div>
+    <div class="scanner" id="biometric-scan"></div>
+
+    <nav>
+        <div class="logo" style="font-family: 'Syncopate'; font-size: 0.9rem; letter-spacing: 5px;">AETHER VOID</div>
+        <div class="nav-links">
+            <a href="#" onclick="showPage('portfolio')">Archives</a>
+            <a href="#contact">Consult</a>
+            <a href="#" onclick="showPage('login')" style="color: var(--accent);">Portal_v2.0</a>
+        </div>
+    </nav>
+
+    <main id="page-portfolio" class="spa-page">
+        <section class="hero" id="hero">
+            <div class="hero-text">
+                <p style="letter-spacing: 15px; font-weight: 100; margin-bottom: 20px;">VISUAL INTELLIGENCE</p>
+                <h1>QUANTUM</h1>
+                <h1 style="font-style: italic;">MEMORIES</h1>
+                <div style="margin-top: 50px;">
+                    <button class="btn-neon" onclick="showPage('login')">ENTER NEURAL LINK</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="film-container">
+            <div style="padding-left: 5%; margin-bottom: 30px;">
+                <h2 style="font-family: 'Syncopate'; font-size: 1rem;">COLLECTIONS_FILM_STRIP</h2>
+            </div>
+            <div class="film-track">
+                <div class="film-card">
+                    <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=800">
+                    <div class="meta">REF: 8890 | LOCATION: ICELAND</div>
+                </div>
+                <div class="film-card">
+                    <img src="https://images.unsplash.com/photo-1519741497674-611481863552?w=800">
+                    <div class="meta">REF: 1244 | CATEGORY: EDITORIAL</div>
+                </div>
+                <div class="film-card">
+                    <img src="https://images.unsplash.com/photo-1520854221256-17451cc331bf?w=800">
+                    <div class="meta">REF: 5562 | CATEGORY: CINEMATIC</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <main id="page-login" class="spa-page hidden" style="height: 100vh; display: flex; align-items: center; justify-content: center;">
+        <div style="text-align: center; width: 400px; padding: 40px; border: 1px solid var(--border); background: rgba(0,0,0,0.8);">
+            <p style="font-family: 'Syncopate'; font-size: 0.6rem; color: var(--accent); margin-bottom: 40px;">SCANNING FOR IDENTITY...</p>
+            <input type="password" id="pin" placeholder="PIN CODE" style="width: 100%; background: none; border: none; border-bottom: 1px solid var(--accent); color: var(--accent); font-size: 2.5rem; text-align: center; outline: none; margin-bottom: 40px; font-family: 'Syncopate';">
+            <button class="btn-neon" style="width: 100%;" onclick="verifyBiometrics()">INITIALIZE SYSTEM</button>
+            <p style="margin-top: 20px; font-size: 0.6rem; opacity: 0.4;">KEY: 1234</p>
+        </div>
+    </main>
+
+    <main id="page-dashboard" class="spa-page hidden">
+        <div class="os-wrapper">
+            <aside class="os-icon-bar">
+                <div class="icon-btn active" onclick="setFilter('all')">❐</div>
+                <div class="icon-btn" onclick="setFilter('face')">👤</div>
+                <div class="icon-btn" onclick="setFilter('fav')">★</div>
+                <div class="icon-btn" onclick="setFilter('film')">🎞</div>
+            </aside>
+
+            <main class="os-canvas">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 40px;">
+                    <div>
+                        <h2 style="font-family: 'Syncopate'; font-size: 1.2rem; color: var(--accent);">VOID_GALLERY_04</h2>
+                        <p style="font-size: 0.7rem; opacity: 0.5;">STATUS: LINKED TO CLOUD</p>
+                    </div>
+                    <div class="compare-switch">
+                        <button class="switch-btn active" id="sw-all" onclick="toggleView('all')">ARCHIVE</button>
+                        <button class="switch-btn" id="sw-sel" onclick="toggleView('sel')">SELECTED</button>
+                    </div>
+                </div>
+
+                <div class="gallery-grid" id="gallery-grid">
+                    </div>
+            </main>
+
+            <aside class="os-panel">
+                <div class="data-card">
+                    <div class="data-header">SYSTEM_STATS</div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                        <span>SELECTED:</span>
+                        <span id="sel-count" style="color: var(--accent);">0</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>RESOLUTION:</span>
+                        <span style="color: #555;">8K_RAW</span>
+                    </div>
+                </div>
+
+                <div class="data-card">
+                    <div class="data-header">IMAGE_INSPECTOR</div>
+                    <div id="inspector-view" style="width: 100%; height: 200px; background: #000; border: 1px solid #222; margin-bottom: 20px; display: flex; align-items: center; justify-content: center;">
+                        <span style="font-size: 0.6rem; opacity: 0.2;">AWAITING SELECTION</span>
+                    </div>
+                    <textarea placeholder="ADD RETOUCHING INSTRUCTIONS..." style="width: 100%; background: #000; border: 1px solid #333; color: #fff; padding: 10px; font-size: 0.7rem; height: 80px;"></textarea>
+                    <button class="btn-neon" style="width: 100%; margin-top: 15px; font-size: 0.6rem;">SAVE CHANGES</button>
+                </div>
+
+                <div class="data-card" style="border-color: var(--accent);">
+                    <div class="data-header">NEURAL_ACTION</div>
+                    <button class="btn-neon" style="width: 100%;" onclick="exportData()">EXPORT SELECTION</button>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <script>
+        // MOCK DATABASE
+        const photoDB = Array.from({length: 24}, (_, i) => ({
+            id: i,
+            url: `https://picsum.photos/seed/${i + 10}/1000/1000`,
+            selected: false,
+            tags: i % 3 === 0 ? 'face' : 'env'
+        }));
+
+        let viewMode = 'all';
+
+        // MOUSE PARALLAX EFFECT
+        document.addEventListener('mousemove', (e) => {
+            const moveX = (e.clientX - window.innerWidth / 2) * 0.01;
+            const moveY = (e.clientY - window.innerHeight / 2) * 0.01;
+            const heroText = document.querySelector('.hero-text');
+            if(heroText) heroText.style.transform = `rotateY(${moveX}deg) rotateX(${-moveY}deg)`;
+        });
+
+        // NAVIGATION
+        function showPage(id) {
+            document.querySelectorAll('.spa-page').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`page-${id}`).classList.remove('hidden');
+            if(id === 'dashboard') render();
+        }
+
+        function verifyBiometrics() {
+            const pin = document.getElementById('pin').value;
+            if(pin === '1234') {
+                document.getElementById('biometric-scan').style.background = '#00ff00';
+                setTimeout(() => showPage('dashboard'), 1000);
+            } else {
+                alert("ACCESS DENIED");
+            }
+        }
+
+        // SELECTION OS LOGIC
+        function render(filter = 'all') {
+            const grid = document.getElementById('gallery-grid');
+            grid.innerHTML = '';
+
+            let photos = viewMode === 'all' ? photoDB : photoDB.filter(p => p.selected);
+            if(filter !== 'all') photos = photos.filter(p => p.tags === filter);
+
+            photos.forEach(p => {
+                const unit = document.createElement('div');
+                unit.className = `unit ${p.selected ? 'selected' : ''}`;
+                unit.onclick = () => inspect(p);
+                unit.innerHTML = `
+                    <img src="${p.url}">
+                    <div class="ai-badge">ID_${p.id}_SCAN</div>
+                    <div style="position: absolute; bottom: 10px; right: 10px;">
+                        <button onclick="toggleSelect(event, ${p.id})" style="background:${p.selected ? 'var(--accent)' : 'none'}; border: 1px solid var(--accent); color: ${p.selected ? '#000' : '#fff'}; padding: 5px; font-size: 10px;">
+                            ${p.selected ? 'SAVED' : 'SELECT'}
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(unit);
+            });
+
+            document.getElementById('sel-count').innerText = photoDB.filter(p => p.selected).length;
+        }
+
+        function toggleSelect(e, id) {
+            e.stopPropagation();
+            const p = photoDB.find(x => x.id === id);
+            p.selected = !p.selected;
+            render();
+        }
+
+        function inspect(p) {
+            const view = document.getElementById('inspector-view');
+            view.innerHTML = `<img src="${p.url}" style="max-width:100%; max-height:100%;">`;
+        }
+
+        function toggleView(v) {
+            viewMode = v;
+            document.getElementById('sw-all').classList.toggle('active', v === 'all');
+            document.getElementById('sw-sel').classList.toggle('active', v === 'sel');
+            render();
+        }
+
+        function setFilter(f) {
+            document.querySelectorAll('.icon-btn').forEach(b => b.classList.remove('active'));
+            render(f);
+        }
+
+        function exportData() {
+            const count = photoDB.filter(p => p.selected).length;
+            if(count === 0) alert("Archive is empty.");
+            else alert(`Transferring ${count} Selection Vectors to Photographer...`);
+        }
+
+        // Initialize
+        showPage('portfolio');
+    </script>
+</body>
+</html>

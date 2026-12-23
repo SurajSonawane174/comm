@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Face Recognition Identity Directory</title>
+  <style>
+    :root {
+      --bg-color: #0f172a;
+      --card-bg: #1e293b;
+      --card-hover: #334155;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.25);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-color: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      padding: 2rem;
+      min-height: 100vh;
+    }
+
+    header {
+      max-width: 1200px;
+      margin: 0 auto 2.5rem auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .title-area h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+
+    .title-area p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-top: 0.25rem;
+    }
+
+    .upload-btn-wrapper {
+      position: relative;
+      overflow: hidden;
+      display: inline-block;
+    }
+
+    .btn {
+      border: 1px solid var(--accent);
+      color: var(--bg-color);
+      background-color: var(--accent);
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: 0 0 15px var(--accent-glow);
+    }
+
+    .btn:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    .upload-btn-wrapper input[type=file] {
+      font-size: 100px;
+      position: absolute;
+      left: 0;
+      top: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .stats-bar {
+      max-width: 1200px;
+      margin: 0 auto 2rem auto;
+      display: flex;
+      gap: 1.5rem;
+    }
+
+    .stat-badge {
+      background-color: var(--card-bg);
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      border: 1px solid var(--border-color);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .stat-badge span {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .grid-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.75rem;
+    }
+
+    .person-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: all 0.25s ease;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .person-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+      box-shadow: 0 8px 24px var(--accent-glow);
+      background-color: var(--card-hover);
+    }
+
+    .avatar-wrapper {
+      width: 100%;
+      height: 240px;
+      background-color: #090d16;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .avatar-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s ease;
+    }
+
+    .person-card:hover .avatar-wrapper img {
+      transform: scale(1.05);
+    }
+
+    .card-details {
+      padding: 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .person-name {
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    .photo-count {
+      font-size: 0.8rem;
+      background-color: rgba(56, 189, 248, 0.1);
+      color: var(--accent);
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    /* Modal / Gallery Lightbox */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(15, 23, 42, 0.95);
+      z-index: 1000;
+      overflow-y: auto;
+      padding: 2rem;
+      backdrop-filter: blur(8px);
+    }
+
+    .modal-content {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .close-btn {
+      font-size: 2rem;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: color 0.2s ease;
+    }
+
+    .close-btn:hover {
+      color: var(--text-main);
+    }
+
+    .modal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+
+    .modal-grid img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      transition: transform 0.2s ease;
+    }
+
+    .modal-grid img:hover {
+      transform: scale(1.03);
+      border-color: var(--accent);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 5rem 1rem;
+      color: var(--text-muted);
+      grid-column: 1 / -1;
+    }
+
+    .empty-state svg {
+      width: 64px;
+      height: 64px;
+      margin-bottom: 1rem;
+      stroke: var(--border-color);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="title-area">
+      <h1>Face Identity Directory</h1>
+      <p>Clustered Person Collections & Identity Representatives</p>
+    </div>
+    <div class="upload-btn-wrapper">
+      <button class="btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+        Select Output Folder
+      </button>
+      <input type="file" id="folderInput" webkitdirectory directory multiple />
+    </div>
+  </header>
+
+  <div class="stats-bar" id="statsBar" style="display: none;">
+    <div class="stat-badge">Total People: <span id="totalPeople">0</span></div>
+    <div class="stat-badge">Total Photos Indexed: <span id="totalPhotos">0</span></div>
+  </div>
+
+  <main class="grid-container" id="galleryGrid">
+    <div class="empty-state">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+      <h3>No Directory Loaded</h3>
+      <p style="margin-top: 0.5rem;">Click 'Select Output Folder' and select your <b>organized_photos_insight</b> folder.</p>
+    </div>
+  </main>
+
+  <div id="photoModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modalPersonTitle">Person Details</h2>
+        <span class="close-btn" onclick="closeModal()">&times;</span>
+      </div>
+      <div class="modal-grid" id="modalGrid"></div>
+    </div>
+  </div>
+
+  <script>
+    const folderInput = document.getElementById('folderInput');
+    const galleryGrid = document.getElementById('galleryGrid');
+    const statsBar = document.getElementById('statsBar');
+    const totalPeopleEl = document.getElementById('totalPeople');
+    const totalPhotosEl = document.getElementById('totalPhotos');
+    
+    let personData = {};
+
+    folderInput.addEventListener('change', (e) => {
+      const files = Array.from(e.target.files);
+      if (files.length === 0) return;
+
+      personData = {};
+      let photoCountSum = 0;
+
+      files.forEach(file => {
+        const pathSegments = file.webkitRelativePath.split('/');
+        
+        // Match structure: organized_photos_insight / Person_X / ...
+        if (pathSegments.length >= 2) {
+          const personName = pathSegments[1];
+          
+          if (!personName.startsWith('Person_') && personName !== 'Unclassified_Unknown') return;
+
+          if (!personData[personName]) {
+            personData[personName] = {
+              avatarUrl: null,
+              photos: []
+            };
+          }
+
+          const fileName = pathSegments[pathSegments.length - 1];
+          const objectUrl = URL.createObjectURL(file);
+
+          if (fileName === '00_WHO_IS_THIS.jpg') {
+            personData[personName].avatarUrl = objectUrl;
+          } else if (pathSegments.includes('all_photos') && !fileName.startsWith('.')) {
+            personData[personName].photos.push({ name: fileName, url: objectUrl });
+            photoCountSum++;
+          }
+        }
+      });
+
+      renderGallery(photoCountSum);
+    });
+
+    function renderGallery(totalPhotosCount) {
+      const peopleKeys = Object.keys(personData).sort((a, b) => {
+        const numA = parseInt(a.replace('Person_', '')) || 999;
+        const numB = parseInt(b.replace('Person_', '')) || 999;
+        return numA - numB;
+      });
+
+      if (peopleKeys.length === 0) {
+        galleryGrid.innerHTML = `
+          <div class="empty-state">
+            <h3>No Person Folders Found</h3>
+            <p>Please select the root 'organized_photos_insight' directory containing Person_X subfolders.</p>
+          </div>`;
+        return;
+      }
+
+      galleryGrid.innerHTML = '';
+      statsBar.style.display = 'flex';
+      totalPeopleEl.textContent = peopleKeys.length;
+      totalPhotosEl.textContent = totalPhotosCount;
+
+      peopleKeys.forEach(personKey => {
+        const person = personData[personKey];
+        const card = document.createElement('div');
+        card.className = 'person-card';
+        card.onclick = () => openModal(personKey);
+
+        const avatarSrc = person.avatarUrl || (person.photos[0] ? person.photos[0].url : '');
+
+        card.innerHTML = `
+          <div class="avatar-wrapper">
+            <img src="${avatarSrc}" alt="${personKey} Avatar" loading="lazy">
+          </div>
+          <div class="card-details">
+            <span class="person-name">${personKey.replace('_', ' ')}</span>
+            <span class="photo-count">${person.photos.length} photos</span>
+          </div>
+        `;
+
+        galleryGrid.appendChild(card);
+      });
+    }
+
+    function openModal(personKey) {
+      const person = personData[personKey];
+      const modal = document.getElementById('photoModal');
+      const modalTitle = document.getElementById('modalPersonTitle');
+      const modalGrid = document.getElementById('modalGrid');
+
+      modalTitle.textContent = `${personKey.replace('_', ' ')} (${person.photos.length} Photos)`;
+      modalGrid.innerHTML = '';
+
+      person.photos.forEach(photo => {
+        const img = document.createElement('img');
+        img.src = photo.url;
+        img.alt = photo.name;
+        img.loading = 'lazy';
+        modalGrid.appendChild(img);
+      });
+
+      modal.style.display = 'block';
+    }
+
+    function closeModal() {
+      document.getElementById('photoModal').style.display = 'none';
+    }
+
+    window.onclick = function(event) {
+      const modal = document.getElementById('photoModal');
+      if (event.target === modal) {
+        closeModal();
+      }
+    };
+  </script>
+</body>
+</html>

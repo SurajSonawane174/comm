@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Smart Campus HVAC Digital Twin</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #07111f;
+      color: #e8f0ff;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: auto;
+      padding: 25px;
+    }
+
+    /* HEADER */
+
+    .header {
+      background: linear-gradient(135deg, #0d1b2f, #102a46);
+      border: 1px solid #1d3b5c;
+      border-radius: 20px;
+      padding: 25px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 22px;
+      box-shadow: 0 10px 35px rgba(0, 0, 0, .35);
+    }
+
+    .title {
+      font-size: 30px;
+      font-weight: bold;
+    }
+
+    .subtitle {
+      color: #8da8c7;
+      margin-top: 8px;
+    }
+
+    .live {
+      color: #35e59b;
+      font-weight: bold;
+      padding: 10px 15px;
+      border: 1px solid #35e59b;
+      border-radius: 20px;
+      background: #0b3329;
+    }
+
+    /* INPUT */
+
+    .panel {
+      background: #0c1929;
+      border: 1px solid #1b334d;
+      border-radius: 18px;
+      padding: 22px;
+      margin-bottom: 22px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, .25);
+    }
+
+    .panel h2 {
+      margin-top: 0;
+    }
+
+    .inputs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 13px;
+      background: #07111f;
+      color: white;
+      border: 1px solid #28445f;
+      border-radius: 9px;
+      outline: none;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: #28a9ff;
+    }
+
+    button {
+      padding: 13px;
+      border: 0;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #147df5, #00b8ff);
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    /* KPI */
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 15px;
+      margin-bottom: 22px;
+    }
+
+    .kpi {
+      background: #0c1929;
+      border: 1px solid #1b334d;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, .25);
+    }
+
+    .kpi-title {
+      color: #8da8c7;
+      font-size: 14px;
+    }
+
+    .kpi-value {
+      font-size: 27px;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+
+    .blue {
+      color: #3db8ff;
+    }
+
+    .green {
+      color: #35e59b;
+    }
+
+    .orange {
+      color: #ffb454;
+    }
+
+    .red {
+      color: #ff647c;
+    }
+
+    /* CHART GRID */
+
+    .chart-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 22px;
+    }
+
+    .chart-box {
+      background: #0c1929;
+      border: 1px solid #1b334d;
+      border-radius: 18px;
+      padding: 20px;
+      min-height: 350px;
+    }
+
+    .chart-box h3 {
+      margin-top: 0;
+    }
+
+    .chart-container {
+      position: relative;
+      height: 270px;
+    }
+
+    /* TABLE */
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 900px;
+    }
+
+    th {
+      text-align: left;
+      padding: 14px;
+      background: #102238;
+      color: #9bb3cf;
+    }
+
+    td {
+      padding: 14px;
+      border-bottom: 1px solid #1c3046;
+    }
+
+    tr:hover {
+      background: #101f32;
+    }
+
+    .status {
+      padding: 6px 10px;
+      border-radius: 15px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .normal {
+      background: #103b2d;
+      color: #42e6a3;
+    }
+
+    .warning {
+      background: #49351b;
+      color: #ffc45c;
+    }
+
+    .danger {
+      background: #4b202b;
+      color: #ff7188;
+    }
+
+    /* BOTTOM GRID */
+
+    .bottom {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .alert {
+      padding: 14px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      background: #251a20;
+      border-left: 4px solid #ff647c;
+    }
+
+    .recommendation {
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      background: #102c31;
+      border-left: 4px solid #35e59b;
+    }
+
+    .footer {
+      text-align: center;
+      color: #607993;
+      padding: 25px;
+    }
+
+    /* RESPONSIVE */
+
+    @media(max-width:1000px) {
+
+      .kpis {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .inputs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .chart-grid,
+      .bottom {
+        grid-template-columns: 1fr;
+      }
+
+    }
+
+    @media(max-width:600px) {
+
+      .container {
+        padding: 12px;
+      }
+
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+      }
+
+      .title {
+        font-size: 23px;
+      }
+
+      .inputs,
+      .kpis {
+        grid-template-columns: 1fr;
+      }
+
+    }
+  </style>
+
+</head>
+
+<body>
+
+  <div class="container">
+
+    <!-- HEADER -->
+
+    <div class="header">
+
+      <div>
+
+        <div class="title">
+          🏢 Smart Campus HVAC Digital Twin
+        </div>
+
+        <div class="subtitle">
+          Cyber-Physical Monitoring • Energy Analytics • HVAC Optimization
+        </div>
+
+      </div>
+
+      <div class="live">
+        ● SYSTEM LIVE
+      </div>
+
+    </div>
+
+
+    <!-- INPUT -->
+
+    <div class="panel">
+
+      <h2>➕ Add Campus Zone</h2>
+
+      <div class="inputs">
+
+        <input id="zone" placeholder="Zone / Room">
+
+        <input id="temp" type="number" placeholder="Temperature °C">
+
+        <input id="humidity" type="number" placeholder="Humidity %">
+
+        <input id="occupancy" type="number" placeholder="Occupancy">
+
+        <input id="power" type="number" placeholder="HVAC Power kW">
+
+        <input id="energy" type="number" placeholder="Energy kWh">
+
+        <select id="hvac">
+
+          <option value="ON">HVAC ON</option>
+
+          <option value="OFF">HVAC OFF</option>
+
+        </select>
+
+        <button onclick="addZone()">
+          ＋ Add Zone
+        </button>
+
+      </div>
+
+    </div>
+
+
+    <!-- KPI -->
+
+    <div class="kpis">
+
+      <div class="kpi">
+
+        <div class="kpi-title">
+          ⚡ TOTAL ENERGY
+        </div>
+
+        <div class="kpi-value blue" id="totalEnergy">
+          0 kWh
+        </div>
+
+      </div>
+
+
+      <div class="kpi">
+
+        <div class="kpi-title">
+          🌡️ AVG TEMPERATURE
+        </div>
+
+        <div class="kpi-value orange" id="avgTemp">
+          0 °C
+        </div>
+
+      </div>
+
+
+      <div class="kpi">
+
+        <div class="kpi-title">
+          👥 TOTAL OCCUPANCY
+        </div>
+
+        <div class="kpi-value green" id="totalOccupancy">
+          0
+        </div>
+
+      </div>
+
+
+      <div class="kpi">
+
+        <div class="kpi-title">
+          ❄️ HVAC POWER
+        </div>
+
+        <div class="kpi-value blue" id="totalPower">
+          0 kW
+        </div>
+
+      </div>
+
+
+      <div class="kpi">
+
+        <div class="kpi-title">
+          💰 EST. ENERGY COST
+        </div>
+
+        <div class="kpi-value green" id="cost">
+          ₹0
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- CHARTS -->
+
+    <div class="chart-grid">
+
+      <div class="chart-box">
+
+        <h3>⚡ Energy Consumption by Zone</h3>
+
+        <div class="chart-container">
+
+          <canvas id="energyChart"></canvas>
+
+        </div>
+
+      </div>
+
+
+      <div class="chart-box">
+
+        <h3>❄️ HVAC Power by Zone</h3>
+
+        <div class="chart-container">
+
+          <canvas id="powerChart"></canvas>
+
+        </div>
+
+      </div>
+
+
+      <div class="chart-box">
+
+        <h3>🌡️ Temperature Comparison</h3>
+
+        <div class="chart-container">
+
+          <canvas id="tempChart"></canvas>
+
+        </div>
+
+      </div>
+
+
+      <div class="chart-box">
+
+        <h3>👥 Occupancy vs HVAC Load</h3>
+
+        <div class="chart-container">
+
+          <canvas id="occupancyChart"></canvas>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- TABLE -->
+
+    <div class="panel">
+
+      <h2>📍 Live Zone Monitoring</h2>
+
+      <div class="table-wrap">
+
+        <table>
+
+          <thead>
+
+            <tr>
+
+              <th>Zone</th>
+              <th>Temperature</th>
+              <th>Humidity</th>
+              <th>Occupancy</th>
+              <th>HVAC</th>
+              <th>Power</th>
+              <th>Energy</th>
+              <th>Status</th>
+
+            </tr>
+
+          </thead>
+
+          <tbody id="zoneTable"></tbody>
+
+        </table>
+
+      </div>
+
+    </div>
+
+
+    <!-- ALERTS + OPTIMIZATION -->
+
+    <div class="bottom">
+
+      <div class="panel">
+
+        <h2>⚠️ Smart Alerts</h2>
+
+        <div id="alerts">
+          No alerts.
+        </div>
+
+      </div>
+
+
+      <div class="panel">
+
+        <h2>🤖 Optimization Engine</h2>
+
+        <div id="recommendations">
+          Analyzing campus...
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <div class="footer">
+
+      Smart Campus HVAC Digital Twin • Real-Time Energy Analytics
+
+    </div>
+
+  </div>
+
+
+  <script>
+
+    /* DEMO DATA */
+
+    var zones = [
+
+      {
+        zone: "Classroom A",
+        temp: 29,
+        humidity: 65,
+        occupancy: 35,
+        power: 5.2,
+        energy: 18,
+        hvac: "ON"
+      },
+
+      {
+        zone: "Computer Lab",
+        temp: 24,
+        humidity: 52,
+        occupancy: 42,
+        power: 7.8,
+        energy: 27,
+        hvac: "ON"
+      },
+
+      {
+        zone: "Library",
+        temp: 23,
+        humidity: 48,
+        occupancy: 60,
+        power: 4.1,
+        energy: 14,
+        hvac: "ON"
+      },
+
+      {
+        zone: "Seminar Hall",
+        temp: 27,
+        humidity: 58,
+        occupancy: 15,
+        power: 3.6,
+        energy: 11,
+        hvac: "ON"
+      },
+
+      {
+        zone: "Faculty Room",
+        temp: 25,
+        humidity: 50,
+        occupancy: 12,
+        power: 2.4,
+        energy: 8,
+        hvac: "ON"
+      },
+
+      {
+        zone: "Empty Lab",
+        temp: 26,
+        humidity: 55,
+        occupancy: 0,
+        power: 5.5,
+        energy: 20,
+        hvac: "ON"
+      }
+
+    ];
+
+
+    var energyChart;
+    var powerChart;
+    var tempChart;
+    var occupancyChart;
+
+
+    /* ADD ZONE */
+
+    function addZone() {
+
+      var name = document.getElementById("zone").value;
+
+      var temp = Number(document.getElementById("temp").value);
+
+      var humidity = Number(document.getElementById("humidity").value);
+
+      var occupancy = Number(document.getElementById("occupancy").value);
+
+      var power = Number(document.getElementById("power").value);
+
+      var energy = Number(document.getElementById("energy").value);
+
+      var hvac = document.getElementById("hvac").value;
+
+
+      if (name === "") {
+
+        alert("Enter zone name");
+
+        return;
+
+      }
+
+
+      if (isNaN(temp) || isNaN(humidity) || isNaN(occupancy) || isNaN(power) || isNaN(energy)) {
+
+        alert("Please enter all values");
+
+        return;
+
+      }
+
+
+      zones.push({
+
+        zone: name,
+        temp: temp,
+        humidity: humidity,
+        occupancy: occupancy,
+        power: power,
+        energy: energy,
+        hvac: hvac
+
+      });
+
+
+      document.getElementById("zone").value = "";
+      document.getElementById("temp").value = "";
+      document.getElementById("humidity").value = "";
+      document.getElementById("occupancy").value = "";
+      document.getElementById("power").value = "";
+      document.getElementById("energy").value = "";
+
+
+      updateDashboard();
+
+    }
+
+
+    /* DASHBOARD */
+
+    function updateDashboard() {
+
+      var totalEnergy = 0;
+      var totalPower = 0;
+      var totalOccupancy = 0;
+      var tempSum = 0;
+
+      var labels = [];
+      var energies = [];
+      var powers = [];
+      var temps = [];
+      var occupancies = [];
+
+
+      var table = "";
+      var alerts = "";
+      var recommendations = "";
+
+
+      for (var i = 0; i < zones.length; i++) {
+
+        var z = zones[i];
+
+
+        totalEnergy += z.energy;
+
+        totalPower += z.power;
+
+        totalOccupancy += z.occupancy;
+
+        tempSum += z.temp;
+
+
+        labels.push(z.zone);
+
+        energies.push(z.energy);
+
+        powers.push(z.power);
+
+        temps.push(z.temp);
+
+        occupancies.push(z.occupancy);
+
+
+        var status = "Normal";
+        var className = "normal";
+
+
+        if (z.temp >= 28) {
+
+          status = "High Temperature";
+          className = "danger";
+
+          alerts +=
+
+            "<div class='alert'>🔴 <b>" +
+            z.zone +
+            "</b> — Temperature is " +
+            z.temp +
+            "°C. Cooling demand is high.</div>";
+
+        }
+
+
+        if (z.occupancy === 0 && z.hvac === "ON") {
+
+          status = "Energy Waste";
+          className = "danger";
+
+          alerts +=
+
+            "<div class='alert'>🟠 <b>" +
+            z.zone +
+            "</b> — Empty zone but HVAC is running. Energy saving opportunity.</div>";
+
+        }
+
+
+        if (z.power >= 6) {
+
+          status = "High Load";
+          className = "warning";
+
+          alerts +=
+
+            "<div class='alert'>⚡ <b>" +
+            z.zone +
+            "</b> — High HVAC load: " +
+            z.power +
+            " kW.</div>";
+
+        }
+
+
+        if (z.temp < 28 && z.occupancy > 0) {
+
+          recommendations +=
+
+            "<div class='recommendation'>✅ <b>" +
+            z.zone +
+            "</b> — HVAC operating within acceptable conditions.</div>";
+
+        }
+
+
+        if (z.occupancy === 0 && z.hvac === "ON") {
+
+          recommendations +=
+
+            "<div class='recommendation'>💡 <b>" +
+            z.zone +
+            "</b> — Turn HVAC OFF when unoccupied to reduce energy consumption.</div>";
+
+        }
+
+
+        table +=
+
+          "<tr>" +
+
+          "<td><b>" + z.zone + "</b></td>" +
+
+          "<td>" + z.temp + " °C</td>" +
+
+          "<td>" + z.humidity + "%</td>" +
+
+          "<td>" + z.occupancy + "</td>" +
+
+          "<td>" + z.hvac + "</td>" +
+
+          "<td>" + z.power + " kW</td>" +
+
+          "<td>" + z.energy + " kWh</td>" +
+
+          "<td><span class='status " + className + "'>" +
+          status +
+          "</span></td>" +
+
+          "</tr>";
+
+      }
+
+
+      if (alerts === "") {
+
+        alerts = "<div class='recommendation'>✅ No major alerts detected.</div>";
+
+      }
+
+
+      if (recommendations === "") {
+
+        recommendations = "<div class='recommendation'>System monitoring active.</div>";
+
+      }
+
+
+      document.getElementById("zoneTable").innerHTML = table;
+
+      document.getElementById("alerts").innerHTML = alerts;
+
+      document.getElementById("recommendations").innerHTML = recommendations;
+
+
+      document.getElementById("totalEnergy").innerHTML =
+        totalEnergy.toFixed(1) + " kWh";
+
+
+      document.getElementById("totalPower").innerHTML =
+        totalPower.toFixed(1) + " kW";
+
+
+      document.getElementById("totalOccupancy").innerHTML =
+        totalOccupancy;
+
+
+      var averageTemp = 0;
+
+      if (zones.length > 0) {
+
+        averageTemp = tempSum / zones.length;
+
+      }
+
+
+      document.getElementById("avgTemp").innerHTML =
+        averageTemp.toFixed(1) + " °C";
+
+
+      /* COST ESTIMATE */
+
+      var estimatedCost = totalEnergy * 8;
+
+      document.getElementById("cost").innerHTML =
+        "₹" + estimatedCost.toFixed(0);
+
+
+      /* UPDATE CHARTS */
+
+      updateCharts(
+        labels,
+        energies,
+        powers,
+        temps,
+        occupancies
+      );
+
+    }
+
+
+    /* CHARTS */
+
+    function updateCharts(
+      labels,
+      energies,
+      powers,
+      temps,
+      occupancies
+    ) {
+
+
+      if (energyChart) {
+
+        energyChart.destroy();
+
+      }
+
+
+      if (powerChart) {
+
+        powerChart.destroy();
+
+      }
+
+
+      if (tempChart) {
+
+        tempChart.destroy();
+
+      }
+
+
+      if (occupancyChart) {
+
+        occupancyChart.destroy();
+
+      }
+
+
+      /* ENERGY */
+
+      energyChart = new Chart(
+
+        document.getElementById("energyChart"),
+
+        {
+
+          type: "bar",
+
+          data: {
+
+            labels: labels,
+
+            datasets: [{
+
+              label: "Energy kWh",
+
+              data: energies,
+
+              backgroundColor: "#16a5ff",
+
+              borderRadius: 8
+
+            }]
+
+          },
+
+          options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            plugins: {
+
+              legend: {
+
+                labels: {
+                  color: "#cbd8e8"
+                }
+
+              }
+
+            },
+
+            scales: {
+
+              x: {
+
+                ticks: {
+                  color: "#8da8c7"
+                },
+
+                grid: {
+                  color: "#1c3046"
+                }
+
+              },
+
+              y: {
+
+                ticks: {
+                  color: "#8da8c7"
+                },
+
+                grid: {
+                  color: "#1c3046"
+                }
+
+              }
+
+            }
+
+          }
+
+        }
+
+      );
+
+
+      /* POWER */
+
+      powerChart = new Chart(
+
+        document.getElementById("powerChart"),
+
+        {
+
+          type: "bar",
+
+          data: {
+
+            labels: labels,
+
+            datasets: [{
+
+              label: "HVAC Power kW",
+
+              data: powers,
+
+              backgroundColor: "#ff9f43",
+
+              borderRadius: 8
+
+            }]
+
+          },
+
+          options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            plugins: {
+
+              legend: {
+
+                labels: {
+                  color: "#cbd8e8"
+                }
+
+              }
+
+            },
+
+            scales: {
+
+              x: {
+
+                ticks: {
+                  color: "#8da8c7"
+                },
+
+                grid: {
+                  color: "#1c3046"
+                }
+
+              },
+
+              y: {
+
+                ticks: {
+                  color: "#8da8c7"
+                },
+
+                grid: {
+                  color: "#1c3046"
+                }
+
+              }
+
+            }
+
+          }
+
+        }
+
+      );
+
+
+      /* TEMPERATURE */
+
+      tempChart = new Chart(
+
+        document.getElementById("tempChart"),
+
+        {
+
+          type: "line",
+
+          data: {
+
+            labels: labels,
+
+            datasets: [{
+
+              label: "Temperature °C",
+
+              data: temps,
+
+              borderColor: "#ff647c",
+
+              backgroundColor: "rgba(255,100,124,.15)",
+
+              fill: true,
+
+              tension: .4,
+
+              pointRadius: 5
+
+            }]
+
+          },
+
+          options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            plugins: {
+
+              legend: {
+
+                labels: {
+                  color: "#cbd8e8"
+                }
+
+              }
+
+            },
+
+            scales: {
+
+              x: {
+
+                ticks: {
+                  color: "#8da8c7"
+                },
+
+                grid: {
+                  color: "#1c3046"
+                }
+
+              },
+
+              y: {
+
+                ticks: {
+                  color: "#8da8c7"
+                },
+
+                grid: {
+                  color: "#1c3046"
+                }
+
+              }
+
+            }
+
+          }
+
+        }
+
+      );
+
+
+      /* OCCUPANCY */
+
+      occupancyChart = new Chart(
+
+        document.getElementById("occupancyChart"),
+
+        {
+
+          type: "bar",
+
+          data: {
+
+            labels: labels,
+
+            datasets: [
+
+              {
+
+                label: "Occupancy",
+
+                data: occupancies,
+
+                backgroundColor: "#35e59b",
+
+                borderRadius: 8
+
+              },
+
+              {
+
+                label: "HVAC Power kW",
+
+                data: powers,
+
+                backgroundColor: "#8b7cff",
+
+                borderRadius: 8
+
+              }
+
+            ]
+
+          },
+
+          options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            plugins: {
+
+              legend: {
+
+                labels: {
+                  color: "#cbd8e8"
+                }
+
+              }
+
+            },
+
+            scales: {
+
+              x: {
+
+                ticks: {
+                  color: "#8da8c7"
+                },
+
+                grid: {
+                  color: "#1c3046"
+                }
+
+              },
+
+              y: {
+                ticks: {
+                  color: "#8da8c7"
+                },
+
+                grid: {
+                  color: "#1c3046"
+                }
+
+              }
+
+            }
+
+          }
+
+        }
+
+      );
+
+    }
+
+
+    /* START DASHBOARD */
+
+    updateDashboard();
+
+  </script>
+
+</body>
+
+</html>

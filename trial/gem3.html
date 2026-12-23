@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AETHELGARD | Kinetic Photography Suite</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=Outfit:wght@100;300;600&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --accent: #e0fbfc;
+            --gold: #d4af37;
+            --bg: #030303;
+            --glass: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 0.1);
+            --transit: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; cursor: none; }
+        body { background: var(--bg); color: #fff; font-family: 'Outfit', sans-serif; overflow-x: hidden; }
+        
+        /* Custom Cursor */
+        #cursor {
+            width: 20px; height: 20px; border: 1px solid var(--gold); border-radius: 50%;
+            position: fixed; pointer-events: none; z-index: 9999; transition: transform 0.1s ease;
+        }
+
+        .hidden { display: none !important; }
+
+        /* Navigation */
+        nav {
+            position: fixed; top: 0; width: 100%; padding: 40px;
+            display: flex; justify-content: space-between; align-items: center; z-index: 100;
+        }
+        .logo { font-family: 'Syncopate', sans-serif; letter-spacing: 10px; font-weight: 700; font-size: 1.2rem; color: var(--gold); }
+        .nav-link { font-size: 0.7rem; letter-spacing: 3px; text-transform: uppercase; color: #fff; text-decoration: none; margin-left: 40px; opacity: 0.5; transition: 0.3s; }
+        .nav-link:hover { opacity: 1; text-shadow: 0 0 10px #fff; }
+
+        /* Hero: Kinetic Typography */
+        .hero {
+            height: 100vh; display: flex; align-items: center; justify-content: center;
+            flex-direction: column; position: relative; overflow: hidden;
+        }
+        .hero-bg {
+            position: absolute; width: 100%; height: 100%; object-fit: cover;
+            opacity: 0.3; filter: grayscale(100%); transition: 1s;
+        }
+        .hero:hover .hero-bg { opacity: 0.5; filter: grayscale(0%); }
+        .hero-title {
+            font-family: 'Syncopate', sans-serif; font-size: clamp(3rem, 12vw, 10rem);
+            line-height: 0.8; text-align: center; z-index: 2; pointer-events: none;
+        }
+        .hero-title span { display: block; -webkit-text-stroke: 1px rgba(255,255,255,0.3); color: transparent; transition: var(--transit); }
+        .hero:hover .hero-title span { color: #fff; -webkit-text-stroke: 0; }
+
+        /* The Work: Horizontal Scroll Simulation */
+        .works-section { padding: 100px 0; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+        .work-card {
+            display: inline-block; width: 600px; height: 800px; margin-left: 50px;
+            position: relative; overflow: hidden; vertical-align: top;
+        }
+        .work-card img { width: 100%; height: 100%; object-fit: cover; transition: 1.2s; }
+        .work-card:hover img { transform: scale(1.1); }
+        .work-card h3 { position: absolute; bottom: 40px; left: 40px; font-family: 'Syncopate'; font-size: 1.5rem; mix-blend-mode: difference; }
+
+        /* Client Portal Layout */
+        .portal-grid {
+            display: grid; grid-template-columns: 350px 1fr; gap: 20px; padding: 120px 40px;
+        }
+        .portal-sidebar {
+            background: var(--glass); border: 1px solid var(--border);
+            padding: 40px; backdrop-filter: blur(20px); height: fit-content; position: sticky; top: 120px;
+        }
+        .sidebar-tag { color: var(--gold); font-size: 0.6rem; letter-spacing: 3px; margin-bottom: 20px; display: block; }
+        
+        .photo-strip {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px;
+        }
+        .photo-atom {
+            position: relative; aspect-ratio: 1; overflow: hidden; border: 1px solid var(--border);
+        }
+        .photo-atom img { width: 100%; height: 100%; object-fit: cover; opacity: 0.8; transition: 0.5s; }
+        .photo-atom:hover img { opacity: 1; filter: contrast(1.1); }
+
+        /* Neural Selection Feature */
+        .select-trigger {
+            position: absolute; bottom: 20px; right: 20px; width: 40px; height: 40px;
+            border: 1px solid #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            background: rgba(0,0,0,0.5); transition: 0.3s;
+        }
+        .select-trigger.active { background: var(--gold); border-color: var(--gold); color: #000; }
+
+        /* Login UI */
+        .login-overlay {
+            height: 100vh; display: flex; align-items: center; justify-content: center;
+        }
+        .neon-input {
+            background: transparent; border: none; border-bottom: 2px solid var(--border);
+            color: #fff; font-size: 3rem; text-align: center; font-family: 'Syncopate';
+            width: 100%; max-width: 600px; outline: none; transition: 0.5s;
+        }
+        .neon-input:focus { border-color: var(--gold); }
+
+        /* Custom UI Components */
+        .tab-system { display: flex; gap: 50px; margin-bottom: 40px; }
+        .tab-link { font-family: 'Syncopate'; font-size: 0.8rem; letter-spacing: 5px; opacity: 0.3; transition: 0.5s; }
+        .tab-link.active { opacity: 1; color: var(--gold); }
+
+        /* Scroll Progress */
+        #progress { position: fixed; bottom: 40px; left: 40px; font-family: 'Syncopate'; font-size: 0.7rem; color: var(--gold); z-index: 100; }
+
+    </style>
+</head>
+<body>
+
+    <div id="cursor"></div>
+    <div id="progress">PAGE STATUS: READY</div>
+
+    <nav>
+        <div class="logo">AETHELGARD</div>
+        <div>
+            <a href="#" class="nav-link" onclick="route('portfolio')">Archives</a>
+            <a href="#" class="nav-link" onclick="route('login')">Neural Link (Portal)</a>
+        </div>
+    </nav>
+
+    <main id="page-portfolio" class="spa-page">
+        <section class="hero">
+            <img src="https://images.unsplash.com/photo-1532712938310-34cb3982ef74?w=1920" class="hero-bg">
+            <div class="hero-title">
+                <span>CINEMATIC</span>
+                <span>IMMERSION</span>
+            </div>
+            <p style="margin-top: 20px; letter-spacing: 10px; font-weight: 100; opacity: 0.5;">PHOTOGRAPHY FOR THE FUTURE</p>
+        </section>
+
+        <section class="works-section">
+            <div class="work-card">
+                <img src="https://images.unsplash.com/photo-1519741497674-611481863552?w=800">
+                <h3>VOGUE '26</h3>
+            </div>
+            <div class="work-card">
+                <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=800">
+                <h3>THE UNION</h3>
+            </div>
+            <div class="work-card">
+                <img src="https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=800">
+                <h3>CULTURAL ARC</h3>
+            </div>
+            <div class="work-card">
+                <img src="https://images.unsplash.com/photo-1520854221256-17451cc331bf?w=800">
+                <h3>SILHOUETTE</h3>
+            </div>
+        </section>
+    </main>
+
+    <div id="page-login" class="spa-page hidden">
+        <div class="login-overlay">
+            <div style="text-align: center;">
+                <span class="sidebar-tag">IDENTITY VERIFICATION REQUIRED</span>
+                <input type="password" id="access-code" class="neon-input" placeholder="0000">
+                <p style="margin-top: 30px; opacity: 0.3; letter-spacing: 2px;">ENTER EVENT ACCESS KEY (DEMO: 1234)</p>
+                <button onclick="checkAccess()" style="margin-top: 40px; background: none; border: 1px solid var(--gold); color: var(--gold); padding: 15px 40px; font-family: 'Syncopate'; font-size: 0.6rem;">INITIALIZE LINK</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="page-dashboard" class="spa-page hidden">
+        <div class="portal-grid">
+            <aside class="portal-sidebar">
+                <span class="sidebar-tag">EVENT ID: SHARMA_W_01</span>
+                <h2 style="font-family: 'Syncopate'; font-size: 1.2rem; margin-bottom: 30px;">THE SHARMA WEDDING</h2>
+                
+                <div style="margin-bottom: 40px;">
+                    <span class="sidebar-tag">NEURAL FACE LINK</span>
+                    <div style="display: flex; gap: 10px;">
+                        <div class="face-link" onclick="filterPerson('bride')" style="width: 50px; height: 50px; background: url('https://i.pravatar.cc/100?u=a1') cover; border-radius: 50%; border: 1px solid var(--gold);"></div>
+                        <div class="face-link" onclick="filterPerson('groom')" style="width: 50px; height: 50px; background: url('https://i.pravatar.cc/100?u=a2') cover; border-radius: 50%; border: 1px solid #333;"></div>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 40px;">
+                    <span class="sidebar-tag">CHRONOLOGY</span>
+                    <select id="stage-select" onchange="filterStage(this.value)" style="width:100%; background: none; color: #fff; border: 1px solid #333; padding: 10px;">
+                        <option value="all">ALL MOMENTS</option>
+                        <option value="ritual">RITUALS</option>
+                        <option value="vows">THE VOWS</option>
+                    </select>
+                </div>
+
+                <button class="nav-link" style="margin: 0; color: var(--gold); border: 1px solid var(--gold); padding: 10px; width: 100%;" onclick="alert('Syncing Selection with Photographer...')">SYNC ALBUM</button>
+            </aside>
+
+            <main>
+                <div class="tab-system">
+                    <div class="tab-link active" id="tab-all" onclick="setTab('all')">ARCHIVE (<span id="count-all">0</span>)</div>
+                    <div class="tab-link" id="tab-fav" onclick="setTab('fav')">CURATED (<span id="count-fav">0</span>)</div>
+                </div>
+
+                <div class="photo-strip" id="photo-grid">
+                    </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // CURSOR FOLLOW
+        const cursor = document.getElementById('cursor');
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+
+        // MOCK DATA
+        const photoData = [
+            { id: 1, person: 'bride', stage: 'ritual', url: 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=800' },
+            { id: 2, person: 'groom', stage: 'vows', url: 'https://images.unsplash.com/photo-1519741497674-611481863552?w=800' },
+            { id: 3, person: 'bride', stage: 'vows', url: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=800' },
+            { id: 4, person: 'family', stage: 'ritual', url: 'https://images.unsplash.com/photo-1520854221256-17451cc331bf?w=800' },
+            { id: 5, person: 'bride', stage: 'vows', url: 'https://images.unsplash.com/photo-1519225495810-7517c31230d6?w=800' },
+            { id: 6, person: 'groom', stage: 'ritual', url: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=800' }
+        ];
+
+        let favorites = new Set();
+        let currentTab = 'all';
+
+        // SPA ROUTING
+        function route(id) {
+            document.querySelectorAll('.spa-page').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`page-${id}`).classList.remove('hidden');
+            document.getElementById('progress').innerText = `STATUS: NAVIGATION > ${id.toUpperCase()}`;
+            if(id === 'dashboard') render();
+        }
+
+        function checkAccess() {
+            if(document.getElementById('access-code').value === '1234') route('dashboard');
+            else alert("ACCESS DENIED.");
+        }
+
+        // TAB LOGIC
+        function setTab(t) {
+            currentTab = t;
+            document.querySelectorAll('.tab-link').forEach(l => l.classList.remove('active'));
+            document.getElementById(`tab-${t}`).classList.add('active');
+            render();
+        }
+
+        // CORE RENDERER
+        function render(pFilter = 'all', sFilter = 'all') {
+            const grid = document.getElementById('photo-grid');
+            grid.innerHTML = '';
+
+            let list = currentTab === 'all' ? photoData : photoData.filter(p => favorites.has(p.id));
+            
+            if(pFilter !== 'all') list = list.filter(p => p.person === pFilter);
+            if(sFilter !== 'all') list = list.filter(p => p.stage === sFilter);
+
+            list.forEach(item => {
+                const isFav = favorites.has(item.id);
+                const div = document.createElement('div');
+                div.className = 'photo-atom';
+                div.innerHTML = `
+                    <img src="${item.url}">
+                    <div class="select-trigger ${isFav ? 'active' : ''}" onclick="toggleFav(${item.id})">
+                        ${isFav ? '•' : '+'}
+                    </div>
+                `;
+                grid.appendChild(div);
+            });
+
+            document.getElementById('count-all').innerText = photoData.length;
+            document.getElementById('count-fav').innerText = favorites.size;
+        }
+
+        function toggleFav(id) {
+            if(favorites.has(id)) favorites.delete(id);
+            else favorites.add(id);
+            render();
+        }
+
+        function filterPerson(p) {
+            render(p, 'all');
+        }
+
+        function filterStage(s) {
+            render('all', s);
+        }
+
+        // Initialize
+        route('portfolio');
+    </script>
+</body>
+</html>

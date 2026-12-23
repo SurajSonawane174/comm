@@ -1,0 +1,471 @@
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>AETHER OS | The Ultimate Production Suite</title>
+        
+        <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=Outfit:wght@100;300;400;600;700&family=Space+Mono&display=swap" rel="stylesheet">
+
+        <style>
+            :root {
+                --bg: #030303;
+                --surface: #0a0a0a;
+                --panel: #111111;
+                --accent: #d4af37; /* Royal Gold */
+                --accent-glow: rgba(212, 175, 55, 0.3);
+                --border: rgba(255, 255, 255, 0.07);
+                --text-dim: #666;
+                --font-main: 'Outfit', sans-serif;
+                --font-head: 'Syncopate', sans-serif;
+                --transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            }
+
+            /* --- GLOBAL RESET & CURSOR --- */
+            * { margin: 0; padding: 0; box-sizing: border-box; cursor: none; outline: none; }
+            body { 
+                background: var(--bg); 
+                color: #fff; 
+                font-family: var(--font-main); 
+                overflow-x: hidden;
+                scrollbar-width: none;
+            }
+            #cursor { width: 10px; height: 10px; background: #fff; position: fixed; border-radius: 50%; pointer-events: none; z-index: 10000; mix-blend-mode: difference; }
+            #cursor-follower { width: 45px; height: 45px; border: 1px solid rgba(255,255,255,0.2); position: fixed; border-radius: 50%; pointer-events: none; z-index: 9999; transition: transform 0.15s ease-out; }
+
+            /* --- UI COMPONENTS --- */
+            .hidden { display: none !important; }
+            .btn {
+                background: none; border: 1px solid var(--border); color: #fff;
+                padding: 12px 25px; font-family: var(--font-head); font-size: 0.6rem;
+                letter-spacing: 4px; text-transform: uppercase; transition: var(--transition);
+            }
+            .btn:hover { border-color: #fff; background: #fff; color: #000; box-shadow: 0 0 20px rgba(255,255,255,0.2); }
+            .btn-gold { border-color: var(--accent); color: var(--accent); }
+            .btn-gold:hover { background: var(--accent); color: #000; box-shadow: 0 0 20px var(--accent-glow); }
+
+            .tag { font-size: 0.55rem; letter-spacing: 4px; color: var(--accent); font-family: var(--font-head); text-transform: uppercase; }
+
+            /* --- NAVIGATION --- */
+            nav {
+                position: fixed; top: 0; width: 100%; padding: 40px 60px;
+                display: flex; justify-content: space-between; align-items: center;
+                z-index: 1000; background: linear-gradient(to bottom, #000, transparent);
+            }
+            .logo { font-family: var(--font-head); font-size: 1.2rem; letter-spacing: 12px; font-weight: 700; }
+            .nav-links { display: flex; gap: 40px; }
+            .nav-links a { text-decoration: none; color: #fff; font-size: 0.7rem; opacity: 0.6; transition: 0.3s; letter-spacing: 3px; }
+            .nav-links a:hover { opacity: 1; color: var(--accent); }
+
+            /* --- 01. LANDING PAGE (SPATIAL CINEMA) --- */
+            #page-landing { min-height: 100vh; }
+            .hero { height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; perspective: 1000px; text-align: center; }
+            .hero h1 { font-family: var(--font-head); font-size: 10vw; line-height: 0.8; margin-bottom: 20px; transition: 0.1s linear; }
+            .hero h1 span { -webkit-text-stroke: 1px #fff; color: transparent; }
+            
+            .portfolio-section { padding: 120px 60px; }
+            .portfolio-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 25px; }
+            .grid-item { position: relative; height: 700px; overflow: hidden; border: 1px solid var(--border); }
+            .grid-item img { width: 100%; height: 100%; object-fit: cover; opacity: 0.6; transition: 1s cubic-bezier(0.16, 1, 0.3, 1); }
+            .grid-item:hover img { opacity: 1; transform: scale(1.05); }
+            .grid-content { position: absolute; bottom: 50px; left: 50px; }
+            .grid-content h3 { font-family: var(--font-head); font-size: 1.5rem; margin-bottom: 10px; }
+
+            /* --- 02. CONTACT HUB --- */
+            #page-contact { padding: 150px 60px; min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; gap: 100px; }
+            .contact-left h2 { font-family: var(--font-head); font-size: 4rem; line-height: 1.1; margin-bottom: 40px; }
+            .form-field { margin-bottom: 50px; border-bottom: 1px solid var(--border); position: relative; }
+            .form-field input, .form-field textarea { width: 100%; background: none; border: none; color: #fff; padding: 15px 0; font-family: var(--font-main); font-size: 1.3rem; }
+            .form-field label { position: absolute; top: 15px; left: 0; color: var(--text-dim); transition: 0.3s; pointer-events: none; text-transform: uppercase; font-size: 0.7rem; letter-spacing: 2px; }
+            .form-field input:focus ~ label, .form-field input:not(:placeholder-shown) ~ label { top: -20px; font-size: 0.5rem; color: var(--accent); }
+
+            /* --- 03. SECURE AUTH GATE --- */
+            #page-login { height: 100vh; display: flex; align-items: center; justify-content: center; background: #000; }
+            .login-card { width: 450px; padding: 60px; background: var(--surface); border: 1px solid var(--border); text-align: center; }
+            .pin-display { display: flex; justify-content: center; gap: 15px; margin: 40px 0; }
+            .pin-dot { width: 15px; height: 15px; border-radius: 50%; border: 1px solid var(--accent); }
+            .pin-dot.active { background: var(--accent); box-shadow: 0 0 15px var(--accent); }
+
+            /* --- 04. AETHER OS (CLIENT CORE) --- */
+            .os-container { display: grid; grid-template-columns: 80px 300px 1fr 380px; height: 100vh; background: #000; }
+            
+            /* Nav Column */
+            .os-nav { border-right: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; padding: 30px 0; gap: 30px; }
+            .nav-btn { width: 45px; height: 45px; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; transition: 0.3s; color: var(--text-dim); }
+            .nav-btn:hover, .nav-btn.active { border-color: var(--accent); color: var(--accent); background: var(--glass); }
+
+            /* Context Column */
+            .os-context { border-right: 1px solid var(--border); padding: 30px; overflow-y: auto; }
+            .ctx-group { margin-bottom: 40px; }
+            .roadmap-item { display: flex; align-items: center; gap: 15px; margin-bottom: 15px; opacity: 0.4; font-size: 0.7rem; letter-spacing: 2px; }
+            .roadmap-item.done { opacity: 1; color: var(--accent); }
+            .roadmap-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+            /* Main Viewport */
+            .os-main { padding: 40px; overflow-y: auto; scrollbar-width: none; }
+            .os-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 40px; border-bottom: 1px solid var(--border); padding-bottom: 20px; }
+            .asset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+            .asset { position: relative; aspect-ratio: 1; border: 1px solid var(--border); overflow: hidden; transition: 0.3s; }
+            .asset img { width: 100%; height: 100%; object-fit: cover; opacity: 0.8; transition: 0.5s; }
+            .asset:hover img { opacity: 0.4; transform: scale(1.1); }
+            .asset.selected { border: 2px solid var(--accent); }
+            .asset-check { position: absolute; top: 10px; right: 10px; width: 25px; height: 25px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 0.6rem; transition: 0.3s; }
+            .asset.selected .asset-check { background: var(--accent); color: #000; border-color: var(--accent); }
+
+            /* Inspector Panel */
+            .os-inspector { background: var(--surface); border-left: 1px solid var(--border); padding: 30px; display: flex; flex-direction: column; gap: 30px; }
+            .inspect-view { width: 100%; height: 250px; background: #000; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+            .inspect-view img { max-width: 100%; max-height: 100%; }
+            
+            .financial-card { background: #0f0f0f; padding: 25px; border: 1px solid var(--border); }
+            .ledger-row { display: flex; justify-content: space-between; font-size: 0.7rem; margin-bottom: 10px; }
+
+            /* --- 05. DUEL COMPARISON --- */
+            #duel-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.98); z-index: 5000; display: flex; flex-direction: column; padding: 50px; }
+            .duel-stage { display: flex; gap: 20px; flex: 1; align-items: center; justify-content: center; }
+            .duel-item { flex: 1; height: 80%; border: 1px solid var(--border); position: relative; display: flex; align-items: center; justify-content: center; }
+            .duel-item img { max-width: 95%; max-height: 95%; object-fit: contain; }
+            .duel-info { position: absolute; bottom: -60px; left: 50%; transform: translateX(-50%); width: 100%; text-align: center; }
+
+        </style>
+    </head>
+    <body>
+
+        <div id="cursor"></div>
+        <div id="cursor-follower"></div>
+
+        <nav>
+            <div class="logo">AETHER</div>
+            <div class="nav-links">
+                <a href="#" onclick="showPage('landing')">Archives</a>
+                <a href="#" onclick="showPage('contact')">Enquiry</a>
+                <a href="#" class="btn btn-gold" style="padding: 8px 20px;" onclick="showPage('login')">Client Portal</a>
+            </div>
+        </nav>
+
+        <main id="page-landing" class="spa-page">
+            <section class="hero">
+                <span class="tag">Global Production House</span>
+                <h1 id="hero-title">BEYOND<span>LIMITS</span></h1>
+                <button class="btn" style="margin-top: 40px;" onclick="showPage('contact')">Book Consultation</button>
+            </section>
+
+            <section class="portfolio-section">
+                <div class="portfolio-grid">
+                    <div class="grid-item" style="grid-column: span 8;">
+                        <img src="https://images.unsplash.com/photo-1519741497674-611481863552?w=1200">
+                        <div class="grid-content">
+                            <span class="tag">01 / Motion</span>
+                            <h3>WORK FILMS</h3>
+                        </div>
+                    </div>
+                    <div class="grid-item" style="grid-column: span 4;">
+                        <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=800">
+                        <div class="grid-content">
+                            <span class="tag">02 / Editorial</span>
+                            <h3>VOGUE ARCHIVE</h3>
+                        </div>
+                    </div>
+                    <div class="grid-item" style="grid-column: span 5;">
+                        <img src="https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=800">
+                        <div class="grid-content">
+                            <span class="tag">03 / Intimate</span>
+                            <h3>PRE-WEDDINGS</h3>
+                        </div>
+                    </div>
+                    <div class="grid-item" style="grid-column: span 7;">
+                        <img src="https://images.unsplash.com/photo-1520854221256-17451cc331bf?w=1200">
+                        <div class="grid-content">
+                            <span class="tag">04 / Legacy</span>
+                            <h3>CULTURAL</h3>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <main id="page-contact" class="spa-page hidden">
+            <div class="contact-left">
+                <span class="tag">Availability 2026</span>
+                <h2>TELL US<br>YOUR VISION</h2>
+                <p style="color: var(--text-dim); line-height: 2;">Currently accepting destination projects worldwide. We respond within 24 hours.</p>
+            </div>
+            <div class="contact-right">
+                <div class="form-field">
+                    <input type="text" placeholder=" ">
+                    <label>Full Name</label>
+                </div>
+                <div class="form-field">
+                    <input type="email" placeholder=" ">
+                    <label>Email Address</label>
+                </div>
+                <div class="form-field">
+                    <input type="text" placeholder=" ">
+                    <label>Event Date & Location</label>
+                </div>
+                <div class="form-field">
+                    <textarea placeholder=" " rows="4"></textarea>
+                    <label>Project Details</label>
+                </div>
+                <button class="btn btn-gold" style="width: 100%;">Initialize Contact</button>
+            </div>
+        </main>
+
+        <main id="page-login" class="spa-page hidden">
+            <div class="login-card">
+                <span class="tag">Neural Access</span>
+                <h2 style="font-family: var(--font-head); margin: 20px 0; font-size: 1.2rem;">ENTER PIN</h2>
+                <div class="pin-display" id="pin-display">
+                    <div class="pin-dot"></div>
+                    <div class="pin-dot"></div>
+                    <div class="pin-dot"></div>
+                    <div class="pin-dot"></div>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+                    <button class="btn" onclick="inputPin(1)">1</button>
+                    <button class="btn" onclick="inputPin(2)">2</button>
+                    <button class="btn" onclick="inputPin(3)">3</button>
+                    <button class="btn" onclick="inputPin(4)">4</button>
+                    <button class="btn" onclick="inputPin(5)">5</button>
+                    <button class="btn" onclick="inputPin(6)">6</button>
+                    <button class="btn" onclick="inputPin(7)">7</button>
+                    <button class="btn" onclick="inputPin(8)">8</button>
+                    <button class="btn" onclick="inputPin(9)">9</button>
+                    <button class="btn" onclick="resetPin()">CLR</button>
+                    <button class="btn" onclick="inputPin(0)">0</button>
+                    <button class="btn" style="background: var(--accent); color: #000;" onclick="submitPin()">OK</button>
+                </div>
+                <p style="margin-top: 20px; font-size: 0.5rem; color: #333;">PIN: 1234</p>
+            </div>
+        </main>
+
+        <main id="page-dashboard" class="spa-page hidden">
+            <div class="os-container">
+                <aside class="os-nav">
+                    <div class="nav-btn active" onclick="setOSView('all')">G</div>
+                    <div class="nav-btn" onclick="setOSView('fav')">★</div>
+                    <div class="nav-btn" onclick="openDuel()">D</div>
+                    <div class="nav-btn" onclick="alert('Exporting Archive...')">⤓</div>
+                </aside>
+
+                <aside class="os-context">
+                    <div class="ctx-group">
+                        <span class="tag">Project Roadmap</span>
+                        <div style="margin-top: 20px;">
+                            <div class="roadmap-item done"><div class="roadmap-dot"></div>Production</div>
+                            <div class="roadmap-item done"><div class="roadmap-dot"></div>Ingestion</div>
+                            <div class="roadmap-item done"><div class="roadmap-dot"></div>Selection</div>
+                            <div class="roadmap-item"><div class="roadmap-dot"></div>Color Grade</div>
+                            <div class="roadmap-item"><div class="roadmap-dot"></div>Final Master</div>
+                        </div>
+                    </div>
+
+                    <div class="ctx-group">
+                        <span class="tag">Neural Face ID</span>
+                        <div style="display: flex; gap: 10px; margin-top: 20px;">
+                            <img src="https://i.pravatar.cc/100?u=1" class="btn" style="width: 60px; height: 60px; border-radius: 50%; padding:0;" onclick="filterFace('bride')">
+                            <img src="https://i.pravatar.cc/100?u=2" class="btn" style="width: 60px; height: 60px; border-radius: 50%; padding:0;" onclick="filterFace('groom')">
+                        </div>
+                    </div>
+
+                    <div class="ctx-group">
+                        <span class="tag">Quick Actions</span>
+                        <button class="btn" style="width: 100%; margin-top: 20px; font-size: 0.5rem;" onclick="showPage('contact')">Message Studio</button>
+                    </div>
+                </aside>
+
+                <main class="os-main">
+                    <div class="os-header">
+                        <div>
+                            <span class="tag">Archive Vault</span>
+                            <h2 style="font-family: var(--font-head); font-size: 1.2rem; margin-top: 10px;">PROJECT: SHARMA_2026</h2>
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <button class="btn" id="btn-all" onclick="setOSView('all')">ALL</button>
+                            <button class="btn btn-gold" id="btn-fav" onclick="setOSView('fav')">SELECTED</button>
+                        </div>
+                    </div>
+
+                    <div class="asset-grid" id="main-grid">
+                        </div>
+                </main>
+
+                <aside class="os-inspector">
+                    <span class="tag">Asset Inspector</span>
+                    <div class="inspect-view" id="inspect-panel">
+                        <p style="font-size: 0.6rem; color: var(--text-dim);">SELECT ASSET</p>
+                    </div>
+
+                    <div class="ctx-group">
+                        <span class="tag">Retouch Notes</span>
+                        <textarea id="meta-note" style="width: 100%; background: #000; border: 1px solid var(--border); color: #fff; padding: 15px; margin-top: 10px; font-size: 0.8rem; height: 80px;" placeholder="Add specific instructions..."></textarea>
+                        <button class="btn btn-gold" style="width: 100%; margin-top: 10px;" onclick="saveMeta()">Save Metadata</button>
+                    </div>
+
+                    <div class="financial-card">
+                        <span class="tag" style="color: #fff;">Financial Ledger</span>
+                        <div style="margin-top: 15px;">
+                            <div class="ledger-row"><span>Production Fee</span><span>$4,500</span></div>
+                            <div class="ledger-row"><span>Post-Processing</span><span>$1,200</span></div>
+                            <div class="ledger-row" style="border-top: 1px solid #222; padding-top: 10px; color: var(--accent);"><span>Total Balance Paid</span><span>$5,700</span></div>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </main>
+
+        <div id="duel-overlay" class="hidden">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h2 style="font-family: var(--font-head); font-size: 1rem;">IMAGE_DUEL_COMPARE</h2>
+                <button class="btn" onclick="closeDuel()">EXIT_DUEL</button>
+            </div>
+            <div class="duel-stage" id="duel-stage">
+                </div>
+        </div>
+
+        <script>
+            // 1. DATA INITIALIZATION
+            const photoDB = Array.from({length: 32}, (_, i) => ({
+                id: i,
+                url: `https://picsum.photos/seed/${i + 150}/1000/1200`,
+                selected: false,
+                face: i % 2 === 0 ? 'bride' : 'groom',
+                note: ''
+            }));
+
+            let currentPIN = "";
+            let currentOSView = "all";
+            let inspectedItem = null;
+            let duelQueue = [];
+
+            // 2. MOUSE ENGINE
+            const cursor = document.getElementById('cursor');
+            const follower = document.getElementById('cursor-follower');
+            document.addEventListener('mousemove', (e) => {
+                cursor.style.left = e.clientX + 'px';
+                cursor.style.top = e.clientY + 'px';
+                follower.style.left = (e.clientX - 22) + 'px';
+                follower.style.top = (e.clientY - 22) + 'px';
+
+                // Parallax Hero
+                const x = (e.clientX - window.innerWidth/2) * 0.02;
+                const y = (e.clientY - window.innerHeight/2) * 0.02;
+                const title = document.getElementById('hero-title');
+                if(title) title.style.transform = `translate3d(${x}px, ${y}px, 0) rotateY(${x}deg) rotateX(${-y}deg)`;
+            });
+
+            // 3. SPA ROUTING
+            function showPage(id) {
+                document.querySelectorAll('.spa-page').forEach(p => p.classList.add('hidden'));
+                document.getElementById(`page-${id}`).classList.remove('hidden');
+                if(id === 'dashboard') renderGallery();
+                window.scrollTo(0,0);
+            }
+
+            // 4. AUTH LOGIC
+            function inputPin(num) {
+                if(currentPIN.length < 4) {
+                    currentPIN += num;
+                    updatePinDisplay();
+                }
+            }
+            function resetPin() { currentPIN = ""; updatePinDisplay(); }
+            function updatePinDisplay() {
+                const dots = document.querySelectorAll('.pin-dot');
+                dots.forEach((dot, i) => {
+                    dot.classList.toggle('active', i < currentPIN.length);
+                });
+            }
+            function submitPin() {
+                if(currentPIN === "1234") showPage('dashboard');
+                else { alert("INVALID_ACCESS_KEY"); resetPin(); }
+            }
+
+            // 5. GALLERY ENGINE
+            function renderGallery(filterType = null, filterVal = null) {
+                const grid = document.getElementById('main-grid');
+                grid.innerHTML = '';
+
+                let list = currentOSView === 'all' ? photoDB : photoDB.filter(p => p.selected);
+                if(filterType) list = list.filter(p => p[filterType] === filterVal);
+
+                list.forEach(p => {
+                    const el = document.createElement('div');
+                    el.className = `asset ${p.selected ? 'selected' : ''}`;
+                    el.onclick = () => inspect(p);
+                    el.innerHTML = `
+                        <img src="${p.url}">
+                        <div class="asset-check" onclick="toggleSelection(event, ${p.id})">${p.selected ? '✓' : '+'}</div>
+                    `;
+                    grid.appendChild(el);
+                });
+            }
+
+            function toggleSelection(e, id) {
+                e.stopPropagation();
+                const p = photoDB.find(x => x.id === id);
+                p.selected = !p.selected;
+                renderGallery();
+            }
+
+            function inspect(p) {
+                inspectedItem = p;
+                document.getElementById('inspect-panel').innerHTML = `<img src="${p.url}">`;
+                document.getElementById('meta-note').value = p.note;
+                
+                // Queue for Duel
+                if(duelQueue.length >= 2) duelQueue.shift();
+                duelQueue.push(p);
+            }
+
+            function saveMeta() {
+                if(inspectedItem) {
+                    inspectedItem.note = document.getElementById('meta-note').value;
+                    alert("Metadata Synced.");
+                }
+            }
+
+            function setOSView(v) {
+                currentOSView = v;
+                document.getElementById('btn-all').classList.toggle('btn-gold', v === 'all');
+                document.getElementById('btn-fav').classList.toggle('btn-gold', v === 'fav');
+                renderGallery();
+            }
+
+            function filterFace(f) {
+                renderGallery('face', f);
+            }
+
+            // 6. DUEL SYSTEM
+            function openDuel() {
+                if(duelQueue.length < 2) {
+                    alert("Click two images to compare them in Duel Mode.");
+                    return;
+                }
+                const stage = document.getElementById('duel-stage');
+                stage.innerHTML = `
+                    <div class="duel-item">
+                        <img src="${duelQueue[0].url}">
+                        <div class="duel-info"><button class="btn btn-gold" onclick="selectDuel(0)">Pick Left</button></div>
+                    </div>
+                    <div class="duel-item">
+                        <img src="${duelQueue[1].url}">
+                        <div class="duel-info"><button class="btn btn-gold" onclick="selectDuel(1)">Pick Right</button></div>
+                    </div>
+                `;
+                document.getElementById('duel-overlay').classList.remove('hidden');
+            }
+
+            function selectDuel(idx) {
+                duelQueue[idx].selected = true;
+                closeDuel();
+                renderGallery();
+            }
+
+            function closeDuel() { document.getElementById('duel-overlay').classList.add('hidden'); }
+
+            // Start
+            showPage('landing');
+        </script>
+    </body>
+    </html>

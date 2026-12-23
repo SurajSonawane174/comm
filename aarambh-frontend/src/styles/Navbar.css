@@ -1,0 +1,158 @@
+.cursor {
+  cursor: pointer;
+}
+
+.navbar {
+  height: auto;
+  width: 100vw;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: nowrap;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.social {
+  width: auto;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 1rem;
+  margin-left: 2rem;
+}
+
+.social a {
+  color: grey;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  text-decoration: none;
+  margin: 5px;
+  /* padding: 5px; */
+}
+.fa-brands {
+  color: grey;
+  transition: all 0.3s ease;
+  font-size: 1.2rem;
+}
+.fa-regular {
+  height: 20px;
+  width: 20px;
+}
+
+.fa-brands:hover {
+  color: black;
+}
+
+.menubar {
+  display: flex;
+  margin: 10px;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  flex: 1;
+}
+
+.menulist {
+  color: grey;
+  text-decoration: none;
+  font-size: 1.15rem;
+  font-weight: 500;
+  padding: 5px;
+  transition: all 0.3s ease;
+  position: relative;
+  font-family: none;
+}
+.active {
+  color: black !important;
+}
+
+.menulist:hover {
+  color: black;
+}
+
+.menulist::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 0;
+  height: 1px;
+  background-color: black;
+  transition: width 0.4s, left 0.4s;
+}
+
+.menulist:hover::after {
+  left: 0;
+  width: 100%;
+}
+
+.nav-logo {
+  padding-left: 5rem;
+  margin-left: 1rem;
+  position: relative;
+  left: 5rem;
+}
+
+.nav-logo a {
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: black;
+  text-decoration: none;
+}
+.nav-logo a img {
+  height: 5.2rem;
+  display: block;
+  align-self: center;
+}
+.login-icon {
+  margin-right: 2rem;
+}
+
+.login-icon a {
+  /* font-size: 1rem; */
+  /* font-weight: 500; */
+  color: grey;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  height: auto;
+  width: auto;
+  padding: 8px;
+  border: 1px solid transparent;
+}
+
+.login-icon a:hover {
+  color: black;
+}
+.lg-icon {
+  font-size: 1.3rem;
+}
+.login-icon a:hover {
+  border: 1px solid black;
+  border-radius: 50%;
+}
+.bottom-box-shadow {
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03),
+    0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  background-color: white;
+  text-align: center;
+}
+
+/* ------------------------------------- */
+
+@media (max-width: 1080px) {
+  .social {
+    display: none;
+  }
+  .nav-logo {
+    position: static;
+    padding: 0;
+    /* left: 0px; */
+    padding-left: 2rem;
+  }
+  .navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+}
