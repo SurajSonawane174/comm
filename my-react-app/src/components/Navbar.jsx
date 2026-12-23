@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link, useNavigate, useLocation } from "react-router-dom"; // ✅ Added useLocation
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import logo from "../assets/logo.png";
 import { useAuth } from "../context/AuthContext";
 
@@ -7,18 +7,16 @@ const SCROLL_THRESHOLD = 80;
 const DIRECTION_DEADZONE = 4;
 
 const Navbar = () => {
-  // --- STATE ---
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
-  const [isCompact, setIsCompact] = useState(false); 
-  const [isHidden, setIsHidden] = useState(false);   
+  const [isCompact, setIsCompact] = useState(false);
+  const [isHidden, setIsHidden] = useState(false);
   const navigate = useNavigate();
-  const location = useLocation(); // ✅ Used to check current page
+  const location = useLocation();
   const lastScrollY = useRef(0);
   const ticking = useRef(false);
 
   const { user } = useAuth();
 
-  // --- SCROLL BEHAVIOR ---
   useEffect(() => {
     lastScrollY.current = window.scrollY;
 
@@ -31,7 +29,7 @@ const Navbar = () => {
       if (currentY <= SCROLL_THRESHOLD) {
         setIsHidden(false);
       } else if (Math.abs(delta) > DIRECTION_DEADZONE) {
-        setIsHidden(delta > 0); 
+        setIsHidden(delta > 0);
       }
 
       lastScrollY.current = currentY;
@@ -53,7 +51,6 @@ const Navbar = () => {
     if (isHidden) setIsMobileNavOpen(false);
   }, [isHidden]);
 
-  // ✅ NEW: Automatically smooth scroll if URL has a hash when page loads (e.g. returning from /wedding to /#testimonials)
   useEffect(() => {
     if (location.pathname === '/' && location.hash) {
       setTimeout(() => {
@@ -66,33 +63,27 @@ const Navbar = () => {
     }
   }, [location]);
 
-  // --- HANDLERS ---
   const toggleMobileNav = () => {
     setIsMobileNavOpen(!isMobileNavOpen);
   };
 
-  // ✅ NEW: Custom handler to check if link is a section hash or a full page route
   const handleNavClick = (e, path) => {
     e.preventDefault();
     setIsMobileNavOpen(false);
 
     if (path.startsWith('#')) {
-      // It's a section link
       if (location.pathname === '/') {
-        // Already on home page, just scroll to it
         const id = path.replace('#', '');
         const element = document.getElementById(id);
         if (element) {
           element.scrollIntoView({ behavior: 'smooth' });
         }
       } else {
-        // On another page, navigate to home + hash
         navigate(`/${path}`);
       }
     } else {
-      // Normal page link
       navigate(`/${path}`);
-      window.scrollTo(0, 0); // Reset scroll to top
+      window.scrollTo(0, 0);
     }
   };
 
@@ -106,7 +97,6 @@ const Navbar = () => {
 
   return (
     <>
-      {/* Mobile Dark Overlay */}
       <div
         onClick={() => setIsMobileNavOpen(false)}
         className={`fixed inset-0 bg-black/80 z-[998] backdrop-blur-[5px] transition-opacity duration-400 md:hidden ${
@@ -114,24 +104,30 @@ const Navbar = () => {
         }`}
       ></div>
 
-      {/* Outer wrapper */}
       <nav
         className={`fixed top-0 left-0 w-full z-[1000] flex justify-center transition-all duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] ${
           isHidden ? '-translate-y-full' : 'translate-y-0'
         } ${!isCompact ? 'bg-gradient-to-b from-black/80 via-black/40 to-transparent pb-10' : ''}`}
       >
-        {/* Inner capsule */}
         <div
-          className={`color-black flex justify-between items-center w-full transition-all duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+          className={`relative color-black flex justify-between items-center w-full transition-all duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] ${
             isCompact
-              ? 'mt-3 md:mt-4 mx-3 md:mx-0 md:w-auto md:min-w-[650px] max-w-5xl rounded-full bg-[#0a0a0a]/50 backdrop-blur-xl border border-white/20 shadow-[0_8px_32px_rgba(0,0,0,0.6)] px-5 md:px-8 py-2.5 md:py-3'
-              : 'mt-0 mx-0 rounded-none bg-bg-[#0a0a0a]/95 border border-transparent shadow-none p-[20px_25px] md:p-8'
+              ? 'mt-3 md:mt-4 mx-3 md:mx-0 md:w-auto md:min-w-[650px] max-w-5xl rounded-full px-5 md:px-8 py-2.5 md:py-3'
+              : 'mt-0 mx-0 rounded-none p-[20px_25px] md:p-8'
           }`}
         >
-          {/* Logo */}
+          <div
+            aria-hidden="true"
+            className={`absolute inset-0 z-0 pointer-events-none transition-all duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+              isCompact
+                ? 'rounded-full bg-[#0a0a0a]/50 backdrop-blur-xl border border-white/20 shadow-[0_8px_32px_rgba(0,0,0,0.6)]'
+                : 'rounded-none bg-bg-[#0a0a0a]/95 border border-transparent shadow-none'
+            }`}
+          ></div>
+
           <div
             className="magnetic cursor-pointer relative z-[1002] flex items-center"
-            onClick={(e) => handleNavClick(e, '')} // ✅ Updated to use new handler
+            onClick={(e) => handleNavClick(e, '')}
           >
             <img
               src={logo}
@@ -142,7 +138,6 @@ const Navbar = () => {
             />
           </div>
 
-          {/* Mobile Hamburger Menu Toggle */}
           <div
             className="magnetic flex md:hidden flex-col gap-[6px] cursor-pointer z-[1002] relative p-[10px]"
             onClick={toggleMobileNav}
@@ -152,15 +147,17 @@ const Navbar = () => {
             <div className={`w-[30px] h-[2px] transition-all duration-400 ease-[cubic-bezier(0.23,1,0.32,1)] ${isMobileNavOpen ? '-translate-y-[8px] -rotate-45 bg-white' : 'bg-[#d4af37]'}`}></div>
           </div>
 
-          {/* Navigation Links + Profile Icon */}
           <div
             className={`
-              fixed md:static top-0 right-0 h-screen md:h-auto w-[280px] md:w-auto bg-[#050505] md:bg-transparent border-l border-white/10 md:border-none flex flex-col md:flex-row justify-center md:justify-end items-start md:items-center p-10 md:p-0 z-[1001] transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)]
-              ${isMobileNavOpen ? 'translate-x-0 shadow-[-10px_0_50px_rgba(0,0,0,0.8)]' : 'translate-x-full md:translate-x-0'}
+              fixed md:relative top-0 right-0 md:top-auto md:right-auto h-screen md:h-auto w-[280px] md:w-auto bg-[#050505] md:bg-transparent border-l border-white/10 md:border-none flex flex-col md:flex-row justify-center md:justify-end items-start md:items-center p-10 md:p-0 z-[1001] md:z-[1] transition-all duration-500 ease-[cubic-bezier(0.23,1,0.32,1)]
+              ${
+                isMobileNavOpen
+                  ? 'translate-x-0 opacity-100 visible pointer-events-auto shadow-[-10px_0_50px_rgba(0,0,0,0.8)]'
+                  : 'translate-x-full opacity-0 invisible pointer-events-none md:translate-x-0 md:opacity-100 md:visible md:pointer-events-auto'
+              }
             `}
           >
             {navLinks.map((link) => (
-              // ✅ Switched to standard <a> tag with onClick to intercept routing
               <a
                 key={link.path}
                 href={`/${link.path}`}
@@ -178,20 +175,20 @@ const Navbar = () => {
               title={user ? "Go to Profile" : "Log In"}
             >
               {user && user.profilePic ? (
-                <img 
-                  src={user.profilePic} 
-                  alt="Profile" 
+                <img
+                  src={user.profilePic}
+                  alt="Profile"
                   className="w-8 h-8 md:w-7 md:h-7 rounded-full border border-[#d4af37] object-cover"
                 />
               ) : (
-                <svg 
-                  xmlns="http://www.w3.org/2000/svg" 
-                  viewBox="0 0 24 24" 
-                  fill="none" 
-                  stroke="currentColor" 
-                  strokeWidth="1.5" 
-                  strokeLinecap="round" 
-                  strokeLinejoin="round" 
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
                   className={`w-8 h-8 md:w-6 md:h-6 transition-colors duration-300 ${user ? 'text-[#d4af37]' : 'text-white hover:text-[#d4af37]'}`}
                 >
                   <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
